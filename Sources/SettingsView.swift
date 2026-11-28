@@ -236,11 +236,6 @@ struct SettingsView: View {
             .environment(\.layoutDirection, .leftToRight)
             .padding(.top, 2)
 
-            Text("نص القرآن الكريم من مشروع تنزيل (tanzil.net)")
-                .font(.app(11, .medium))
-                .foregroundStyle(Palette.sub)
-                .multilineTextAlignment(.center)
-
             Link(destination: AppLinks.repo) {
                 Text("الصفحة على GitHub")
                     .font(.app(12, .heavy))

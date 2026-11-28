@@ -30,6 +30,18 @@ struct HomeView: View {
                     PrayerList(now: now, moment: m)
                         .padding(.horizontal, 16)
                         .padding(.top, 16)
+                    HStack(spacing: 12) {
+                        Shortcut(icon: "hands.sparkles.fill", title: "أذكار الصلاة", sub: "بعد السلام") {
+                            model.adhkarSegment = 0
+                            model.tab = .adhkar
+                        }
+                        Shortcut(icon: "circle.dotted", title: "المسبحة", sub: "سبّح وعد") {
+                            model.adhkarSegment = 1
+                            model.tab = .adhkar
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
                     if !model.hasRealLocation {
                         LocationHint()
                             .padding(.horizontal, 16)
@@ -278,5 +290,36 @@ struct LocationHint: View {
         }
         .padding(14)
         .card(radius: 18)
+    }
+}
+
+struct Shortcut: View {
+    let icon: String
+    let title: String
+    let sub: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: icon)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Palette.goldLight)
+                    .frame(width: 36, height: 36)
+                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Palette.green))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title)
+                        .font(.app(14, .heavy))
+                        .foregroundStyle(Palette.ink)
+                    Text(sub)
+                        .font(.app(11, .bold))
+                        .foregroundStyle(Palette.sub)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+            .card(radius: 18)
+        }
+        .buttonStyle(.plain)
     }
 }

@@ -43,8 +43,9 @@ final class AppModel: ObservableObject {
     }
     @Published private(set) var today: DayTimes
     @Published var tab: Tab = .times
+    @Published var adhkarSegment = 0
 
-    enum Tab: Int { case times, quran, qibla, settings }
+    enum Tab: Int { case times, quran, adhkar, qibla, settings }
 
     let location = LocationService()
     private var started = false
@@ -116,6 +117,7 @@ struct RootView: View {
                 switch model.tab {
                 case .times: HomeView()
                 case .quran: QuranHomeView()
+                case .adhkar: AdhkarView()
                 case .qibla: QiblaView()
                 case .settings: SettingsView()
                 }
@@ -143,6 +145,7 @@ struct TabBar: View {
     private let items: [Item] = [
         Item(tab: .times, title: "المواقيت", icon: "building.columns.fill"),
         Item(tab: .quran, title: "القرآن", icon: "book.closed.fill"),
+        Item(tab: .adhkar, title: "الأذكار", icon: "hands.sparkles.fill"),
         Item(tab: .qibla, title: "القبلة", icon: "location.north.circle.fill"),
         Item(tab: .settings, title: "الإعدادات", icon: "gearshape.fill"),
     ]
