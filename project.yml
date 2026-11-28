@@ -1,0 +1,96 @@
+name: Salati
+options:
+  bundleIdPrefix: com.f8d
+  deploymentTarget:
+    iOS: "16.2"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  Salati:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Shared
+    dependencies:
+      - target: SalatiWidget
+        embed: true
+    settings:
+      base:
+        PRODUCT_NAME: Salati
+        PRODUCT_MODULE_NAME: Salati
+        PRODUCT_BUNDLE_IDENTIFIER: com.f8d.salati
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: Config/Info.plist
+      properties:
+        CFBundleDisplayName: "صلاتي"
+        CFBundleDevelopmentRegion: ar
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIUserInterfaceStyle: Light
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIAppFonts:
+          - Amiri-Bold.ttf
+          - Amiri-Regular.ttf
+          - AmiriQuran.ttf
+          - Tajawal-Bold.ttf
+          - Tajawal-ExtraBold.ttf
+          - Tajawal-Medium.ttf
+        NSLocationWhenInUseUsageDescription: "صلاتي يستخدم موقعك عشان يحسب مواقيت الصلاة واتجاه القبلة لمدينتك. الموقع ما يطلع من جوالك."
+    entitlements:
+      path: Config/Salati.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.f8d.salati
+
+  SalatiWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+      - path: Sources/Fonts/Amiri-Bold.ttf
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: SalatiWidget
+        PRODUCT_BUNDLE_IDENTIFIER: com.f8d.salati.widget
+        SKIP_INSTALL: YES
+    info:
+      path: Config/Widget-Info.plist
+      properties:
+        CFBundleDisplayName: "صلاتي"
+        CFBundleDevelopmentRegion: ar
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UIAppFonts:
+          - Amiri-Bold.ttf
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Config/SalatiWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.f8d.salati
+
+schemes:
+  Salati:
+    build:
+      targets:
+        Salati: all
+        SalatiWidget: all

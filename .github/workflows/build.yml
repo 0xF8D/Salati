@@ -1,0 +1,59 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: brew install xcodegen ldid
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild -project Salati.xcodeproj -scheme Salati -configuration Release \
+            -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            > build.log 2>&1 || { grep -E "error:" build.log | head -80; tail -40 build.log; exit 1; }
+          tail -3 build.log
+
+      - name: Package IPA
+        run: |
+          APP=build/Build/Products/Release-iphoneos/Salati.app
+          WIDGET="$APP/PlugIns/SalatiWidget.appex"
+          ls "$APP" "$WIDGET"
+          ldid -SConfig/SalatiWidget.entitlements "$WIDGET/SalatiWidget"
+          ldid -SConfig/Salati.entitlements "$APP/Salati"
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qr Salati.ipa Payload
+          ls -lh Salati.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Salati-ipa
+          path: Salati.ipa
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep -m1 'MARKETING_VERSION' project.yml | tr -d '\r' | sed -E 's/.*"([^"]+)".*/\1/')
+          echo "Version: $VERSION"
+
+          gh release delete "v$VERSION" --cleanup-tag -y || true
+          gh release create "v$VERSION" Salati.ipa --title "صلاتي v$VERSION" --notes-file RELEASE_NOTES.md --latest=false
+
+          gh release delete latest --cleanup-tag -y || true
+          gh release create latest Salati.ipa --title "صلاتي v$VERSION (آخر نسخة)" --notes-file RELEASE_NOTES.md

@@ -1,0 +1,68 @@
+// صلاتي — © 0xF8D · Voidenns
+//
+// تنبيهات الأذان بصوت بداية الأذان (٣٠ ثانية، حد iOS للتنبيهات).
+// iOS يسمح بـ ٦٤ تنبيه بالكثير، فنجدول ١٢ يوم قدام ونعيد الجدولة كل ما فتحت التطبيق.
+
+import Foundation
+import UserNotifications
+
+enum Notifier {
+    static let soundName = "adhan.wav"
+    private static let prefix = "adhan."
+    private static let days = 12
+
+    static func requestPermission(_ done: @escaping () -> Void) {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in
+            DispatchQueue.main.async(execute: done)
+        }
+    }
+
+    static func schedule(place: SavedPlace, settings: PrayerSettings) {
+        let center = UNUserNotificationCenter.current()
+        center.getPendingNotificationRequests { pending in
+            let old = pending.map(\.identifier).filter { $0.hasPrefix(prefix) }
+            center.removePendingNotificationRequests(withIdentifiers: old)
+
+            let cal = Calendar.current
+            let now = Date()
+            var count = 0
+            for off in 0..<days {
+                guard let d = cal.date(byAdding: .day, value: off, to: now) else { continue }
+                let t = PrayerCalculator.times(for: d, at: place.coords)
+                for p in Prayer.prayers where settings.adhanOn(p) {
+                    let at = settings.adjusted(t.time(p), for: p)
+                    guard at > now, count < 60 else { continue }
+                    count += 1
+
+                    let content = UNMutableNotificationContent()
+                    content.title = "حان وقت صلاة \(p.name(on: at))"
+                    let iq = settings.iqama(for: p)
+                    content.body = "الله أكبر · \(place.name) · الإقامة بعد \(Fmt.number(iq)) دقيقة"
+                    content.sound = UNNotificationSound(named: UNNotificationSoundName(soundName))
+                    content.threadIdentifier = "adhan"
+
+                    let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: at)
+                    let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+                    let id = prefix + "\(Int(at.timeIntervalSince1970))"
+                    center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+                }
+            }
+        }
+    }
+}
+
+/// يطلع التنبيه بصوته حتى لو التطبيق مفتوح
+final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = NotificationDelegate()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        DispatchQueue.main.async { AppModel.shared.tab = .times }
+        completionHandler()
+    }
+}

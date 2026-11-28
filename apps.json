@@ -1,0 +1,25 @@
+{
+  "name": "صلاتي · 0xF8D · Voidenns",
+  "identifier": "com.f8d.salati.source",
+  "apps": [
+    {
+      "name": "صلاتي",
+      "bundleIdentifier": "com.f8d.salati",
+      "developerName": "0xF8D · Voidenns",
+      "subtitle": "مواقيت الصلاة والقبلة والقرآن، بدون نت",
+      "localizedDescription": "مواقيت الصلاة حسب موقعك (أم القرى)، عداد للأذان والإقامة، تنبيه بصوت الأذان، القبلة، والقرآن الكريم كامل بدون نت. وفيه ويدجت لشاشة القفل. من تطوير 0xF8D و Voidenns. Saudi Made",
+      "iconURL": "https://raw.githubusercontent.com/0xF8D/Salati/main/icon.png",
+      "tintColor": "0E4A3A",
+      "versions": [
+        {
+          "version": "1.0",
+          "date": "2026-11-28",
+          "downloadURL": "https://github.com/0xF8D/Salati/releases/download/latest/Salati.ipa",
+          "size": 9000000,
+          "minOSVersion": "16.2"
+        }
+      ]
+    }
+  ],
+  "news": []
+}
