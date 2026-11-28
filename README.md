@@ -52,6 +52,11 @@ https://raw.githubusercontent.com/0xF8D/Salati/main/apps.json
 
 موقعك يُستخدم بس عشان يحسب المواقيت والقبلة، وما يطلع من جوالك. ما فيه حسابات ولا إعلانات ولا تتبع. التطبيق يتصل بالنت مرة كل كم ساعة (لو متوفر) عشان يشيك إذا فيه تحديث جديد، وبس.
 
+## المطورين
+
+- [**0xF8D**](https://github.com/0xF8D): الفكرة والتطوير
+- [**Voidenns**](https://github.com/Voidenns): شريك في التطوير
+
 ## المصادر والشكر
 
 - **نص القرآن الكريم:** Tanzil Project ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))
