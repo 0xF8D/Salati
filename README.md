@@ -83,4 +83,4 @@ Adhan clip: "Azan.ogg" by Andrewler, Wikimedia Commons (CC BY-SA 4.0).
 
 <p align="center">© 2026 <b>0xF8D</b> · <b>Voidenns</b> · Saudi Made</p>
 
-<p align="center">مشاريع ثانية: <a href="https://github.com/0xF8D/Darbak"><b>دربك</b></a> عداد الخطوات · <a href="https://github.com/0xF8D/Baloot"><b>بلوت</b></a> حاسبة البلوت</p>
+<p align="center">مشاريع ثانية: <a href="https://github.com/0xF8D/Khatwatak"><b>خطوتك</b></a> عداد الخطوات · <a href="https://github.com/0xF8D/Baloot"><b>بلوت</b></a> حاسبة البلوت</p>
