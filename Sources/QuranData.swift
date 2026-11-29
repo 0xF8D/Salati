@@ -163,8 +163,8 @@ final class Quran {
         guard q.count >= 3 else { return [] }
         var out: [Ayah] = []
         for (si, list) in texts.enumerated() {
-            for (ai, t) in list.enumerated() where Self.normalize(t).contains(q) {
-                out.append(Ayah(ref: AyahRef(surah: si + 1, ayah: ai + 1), text: t))
+            for (idx, t) in list.enumerated() where Self.normalize(t).contains(q) {
+                out.append(Ayah(ref: AyahRef(surah: si + 1, ayah: idx + 1), text: t))
                 if out.count >= limit { return out }
             }
         }
