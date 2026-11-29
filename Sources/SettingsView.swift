@@ -236,11 +236,19 @@ struct SettingsView: View {
             .environment(\.layoutDirection, .leftToRight)
             .padding(.top, 2)
 
-            Link(destination: AppLinks.repo) {
-                Text("الصفحة على GitHub")
-                    .font(.app(12, .heavy))
-                    .foregroundStyle(Palette.gold)
+            HStack(spacing: 14) {
+                Link(destination: AppLinks.privacy) {
+                    Text("سياسة الخصوصية")
+                }
+                Link(destination: AppLinks.support) {
+                    Text("الدعم")
+                }
+                Link(destination: AppLinks.site) {
+                    Text("الموقع")
+                }
             }
+            .font(.app(12, .heavy))
+            .foregroundStyle(Palette.gold)
             Text("Saudi Made")
                 .font(.app(11, .heavy))
                 .foregroundStyle(Palette.green.opacity(0.6))

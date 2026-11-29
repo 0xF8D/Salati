@@ -7,6 +7,9 @@ import SwiftUI
 
 enum AppLinks {
     static let repo = URL(string: "https://github.com/0xF8D/Salati")!
+    static let site = URL(string: "https://0xf8d.com/salati")!
+    static let privacy = URL(string: "https://0xf8d.com/salati/privacy")!
+    static let support = URL(string: "https://0xf8d.com/salati/support")!
 }
 
 final class UpdateChecker: ObservableObject {

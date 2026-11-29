@@ -50,6 +50,8 @@ https://raw.githubusercontent.com/0xF8D/Salati/main/apps.json
 
 ## الخصوصية
 
+[سياسة الخصوصية](https://0xf8d.com/salati/privacy) · [الدعم](https://0xf8d.com/salati/support) · [الموقع](https://0xf8d.com/salati)
+
 موقعك يُستخدم بس عشان يحسب المواقيت والقبلة، وما يطلع من جوالك. ما فيه حسابات ولا إعلانات ولا تتبع. التطبيق يتصل بالنت مرة كل كم ساعة (لو متوفر) عشان يشيك إذا فيه تحديث جديد، وبس.
 
 ## المطورين
