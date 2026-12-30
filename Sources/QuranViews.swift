@@ -361,7 +361,7 @@ struct QuranReader: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
         }
-        .background(Color(hex: 0xFBF7EC).ignoresSafeArea())
+        .background(dynColor(0xFBF7EC, 0x0F1713).ignoresSafeArea())
         .environment(\.layoutDirection, .rightToLeft)
         .onAppear { save() }
         .onChange(of: page) { _ in
@@ -656,7 +656,7 @@ struct TafsirSheet: View {
                 }
                 .padding(22)
             }
-            .background(Color(hex: 0xFBF7EC).ignoresSafeArea())
+            .background(dynColor(0xFBF7EC, 0x0F1713).ignoresSafeArea())
             .navigationTitle("تفسير · سورة \(quran.surah(ref.surah)?.name ?? "")")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -251,6 +251,8 @@ struct PrayerSettings: Codable, Equatable {
     var adhanEnabled: [Int: Bool] = [:]
     var preReminderEnabled: Bool? = nil   // تنبيه قبل الأذان (افتراضي: مفعّل)
     var preReminderMinutes: Int? = nil    // كم دقيقة قبل الأذان (افتراضي: ٥)
+    var appearance: Int? = nil            // المظهر: 0 نظام، 1 فاتح، 2 داكن
+    var english: Bool? = nil              // لغة الواجهة إنقليزي
 
     func iqama(for p: Prayer) -> Int { iqamaMinutes[p.rawValue] ?? p.defaultIqama }
     func adjust(for p: Prayer) -> Int { adjustMinutes[p.rawValue] ?? 0 }

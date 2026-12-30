@@ -1,25 +1,42 @@
 // صلاتي — © 0xF8D · Voidenns
 
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
+
+/// لون يتبدّل حسب الوضع الفاتح/الداكن تلقائياً.
+func dynColor(_ light: UInt32, _ dark: UInt32) -> Color {
+    #if canImport(UIKit)
+    return Color(UIColor { tc in
+        let h = tc.userInterfaceStyle == .dark ? dark : light
+        return UIColor(red: CGFloat((h >> 16) & 0xFF) / 255,
+                       green: CGFloat((h >> 8) & 0xFF) / 255,
+                       blue: CGFloat(h & 0xFF) / 255, alpha: 1)
+    })
+    #else
+    return Color(hex: light)
+    #endif
+}
 
 enum Palette {
-    static let bg = Color(hex: 0xF7F4EC)
-    static let card = Color(hex: 0xFFFDF8)
-    static let paper = Color(hex: 0xFFFDF6)
-    static let green = Color(hex: 0x0E4A3A)
-    static let green2 = Color(hex: 0x082C22)
-    static let greenLight = Color(hex: 0x0F5240)
-    static let gold = Color(hex: 0xC9A24F)
-    static let goldLight = Color(hex: 0xE8C878)
-    static let ink = Color(hex: 0x16302A)
-    static let sub = Color(hex: 0x6F7F76)
-    static let line = Color(hex: 0xE7E1D2)
-    static let mint = Color(hex: 0xB9D6C7)
-    static let cream = Color(hex: 0xF6ECD2)
-    static let danger = Color(hex: 0xB4533C)
+    static let bg = dynColor(0xF7F4EC, 0x0C1511)
+    static let card = dynColor(0xFFFDF8, 0x16211B)
+    static let paper = dynColor(0xFFFDF6, 0x1B271F)
+    static let green = dynColor(0x0E4A3A, 0x37C194)
+    static let green2 = dynColor(0x082C22, 0x06281E)
+    static let greenLight = dynColor(0x0F5240, 0x2EA67C)
+    static let gold = dynColor(0xC9A24F, 0xDDB867)
+    static let goldLight = dynColor(0xE8C878, 0xF0D48C)
+    static let ink = dynColor(0x16302A, 0xEAF3EC)
+    static let sub = dynColor(0x6F7F76, 0x9CB2A4)
+    static let line = dynColor(0xE7E1D2, 0x273228)
+    static let mint = dynColor(0xB9D6C7, 0x1F3D30)
+    static let cream = dynColor(0xF6ECD2, 0x241F15)
+    static let danger = dynColor(0xB4533C, 0xE0795E)
 
     static var heroGradient: LinearGradient {
-        LinearGradient(colors: [Color(hex: 0x0F5240), Color(hex: 0x082C22)],
+        LinearGradient(colors: [dynColor(0x0F5240, 0x114F3C), dynColor(0x082C22, 0x072018)],
                        startPoint: .topTrailing, endPoint: .bottomLeading)
     }
 

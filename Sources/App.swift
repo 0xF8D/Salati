@@ -15,7 +15,7 @@ struct SalatiApp: App {
                 .environmentObject(model)
                 .environment(\.layoutDirection, .rightToLeft)
                 .environment(\.locale, Locale(identifier: "ar"))
-                .preferredColorScheme(.light)
+                .preferredColorScheme(model.colorScheme)
                 .onAppear { model.start() }
         }
         .onChange(of: phase) { p in
@@ -58,6 +58,15 @@ final class AppModel: ObservableObject {
     }
 
     var hasRealLocation: Bool { SharedStore.place != nil }
+
+    /// المظهر المختار: فاتح/داكن/حسب النظام
+    var colorScheme: ColorScheme? {
+        switch settings.appearance {
+        case 1: return .light
+        case 2: return .dark
+        default: return nil
+        }
+    }
 
     func start() {
         guard !started else { return }
@@ -178,7 +187,7 @@ struct TabBar: View {
         .padding(6)
         .background(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(Color.white.opacity(0.94))
+                .fill(Palette.card.opacity(0.96))
                 .shadow(color: Palette.green.opacity(0.12), radius: 15, y: 10)
         )
         .overlay(

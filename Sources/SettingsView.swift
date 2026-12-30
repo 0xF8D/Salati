@@ -14,6 +14,7 @@ struct SettingsView: View {
                 PageHeader(small: "ميقات", title: "الإعدادات")
 
                 locationCard
+                appearanceCard
                 adhanCard
                 iqamaCard
                 adjustCard
@@ -78,6 +79,24 @@ struct SettingsView: View {
     }
 
     // MARK: الأذان
+
+    private var appearanceCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                icon("circle.lefthalf.filled")
+                Text("المظهر")
+                    .font(.app(16, .heavy))
+                    .foregroundStyle(Palette.ink)
+                Spacer()
+            }
+            Segments(selection: Binding(
+                get: { model.settings.appearance ?? 0 },
+                set: { model.settings.appearance = $0 }
+            ), items: ["حسب النظام", "فاتح", "داكن"])
+        }
+        .padding(16)
+        .card(radius: 20)
+    }
 
     private var adhanCard: some View {
         VStack(alignment: .leading, spacing: 0) {
