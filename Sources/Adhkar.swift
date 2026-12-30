@@ -91,21 +91,176 @@ enum Haptics {
 // MARK: - صفحة الأذكار
 
 struct AdhkarView: View {
-    @EnvironmentObject var model: AppModel
-
     var body: some View {
-        VStack(spacing: 0) {
-            PageHeader(small: "اذكر الله يذكرك", title: model.adhkarSegment == 0 ? "الأذكار" : "المسبحة")
-            Segments(selection: $model.adhkarSegment, items: ["أذكار الصلاة", "المسبحة"])
-                .padding(.horizontal, 16)
-                .padding(.top, 12)
-                .readableWidth()
-            if model.adhkarSegment == 0 {
-                AfterPrayerAdhkar()
-            } else {
-                TasbihView()
+        NavigationStack {
+            VStack(spacing: 0) {
+                PageHeader(small: "اذكر الله يذكرك", title: "الأذكار")
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 10) {
+                        ForEach(AdhkarData.categories) { c in
+                            NavigationLink {
+                                destination(c)
+                            } label: {
+                                menuRow(icon: c.icon, title: c.title, sub: c.subtitle)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        NavigationLink {
+                            TasbihView().navigationTitle("المسبحة").navigationBarTitleDisplayMode(.inline)
+                        } label: {
+                            menuRow(icon: "circle.hexagongrid.fill", title: "المسبحة", sub: "عدّاد التسبيح")
+                        }
+                        .buttonStyle(.plain)
+                        Color.clear.frame(height: 90)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 14)
+                    .readableWidth()
+                }
             }
         }
+    }
+
+    @ViewBuilder private func destination(_ c: DhikrCategory) -> some View {
+        if c.id == "afterpray" {
+            AfterPrayerAdhkar()
+                .navigationTitle(c.title)
+                .navigationBarTitleDisplayMode(.inline)
+        } else {
+            DhikrListView(category: c)
+        }
+    }
+
+    private func menuRow(icon: String, title: String, sub: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon)
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(Palette.green)
+                .frame(width: 46, height: 46)
+                .background(RoundedRectangle(cornerRadius: 13, style: .continuous).fill(Palette.green.opacity(0.08)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.app(16, .heavy)).foregroundStyle(Palette.ink)
+                Text(sub).font(.app(12, .medium)).foregroundStyle(Palette.sub)
+            }
+            Spacer()
+            Image(systemName: "chevron.left")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(Palette.sub)
+        }
+        .padding(14)
+        .card(radius: 18)
+    }
+}
+
+/// عرض عام لقائمة أذكار قسم (عدّاد لكل ذكر).
+struct DhikrListView: View {
+    let category: DhikrCategory
+    @State private var remaining: [Int: Int] = [:]
+
+    private var items: [Dhikr] { category.items }
+    private func left(_ d: Dhikr) -> Int { remaining[d.id] ?? d.count }
+    private var doneCount: Int { items.filter { left($0) == 0 }.count }
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 12) {
+                HStack {
+                    Text("خلصت \(Fmt.number(doneCount)) من \(Fmt.number(items.count))")
+                        .font(.app(13, .heavy))
+                        .foregroundStyle(Palette.sub)
+                    Spacer()
+                    Button { withAnimation { remaining = [:] } } label: {
+                        Image(systemName: "arrow.counterclockwise")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(Palette.green)
+                            .frame(width: 34, height: 34)
+                            .background(Circle().fill(Palette.card))
+                            .overlay(Circle().stroke(Palette.line, lineWidth: 1))
+                    }
+                }
+                .padding(.horizontal, 4)
+
+                ForEach(items) { d in card(d) }
+
+                if doneCount == items.count && !items.isEmpty {
+                    VStack(spacing: 6) {
+                        Image(systemName: "checkmark.seal.fill")
+                            .font(.system(size: 34))
+                            .foregroundStyle(Palette.gold)
+                        Text("تقبّل الله منك")
+                            .font(.amiri(26))
+                            .foregroundStyle(Palette.green)
+                    }
+                    .padding(.vertical, 20)
+                }
+                Color.clear.frame(height: 90)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
+            .readableWidth()
+        }
+        .navigationTitle(category.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func card(_ d: Dhikr) -> some View {
+        let total = d.count
+        let l = left(d)
+        let finished = l == 0
+        return Button {
+            guard l > 0 else { return }
+            withAnimation(.easeOut(duration: 0.15)) { remaining[d.id] = l - 1 }
+            if l - 1 == 0 { Haptics.done() } else { Haptics.tap() }
+        } label: {
+            VStack(alignment: .leading, spacing: 12) {
+                if let note = d.note {
+                    Text(note)
+                        .font(.app(11, .heavy))
+                        .foregroundStyle(Palette.gold)
+                }
+                Text(d.text)
+                    .font(d.isQuran ? .quran(20) : .amiri(21, bold: false))
+                    .lineSpacing(d.isQuran ? 10 : 6)
+                    .foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    if total > 1 {
+                        GeometryReader { g in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Palette.green.opacity(0.07))
+                                Capsule().fill(Palette.goldGradient)
+                                    .frame(width: g.size.width * Double(total - l) / Double(total))
+                            }
+                        }
+                        .frame(height: 5)
+                    } else {
+                        Spacer()
+                    }
+                    Spacer(minLength: 12)
+                    HStack(spacing: 4) {
+                        if finished {
+                            Image(systemName: "checkmark")
+                        } else {
+                            Text(Fmt.number(l))
+                        }
+                        if total > 1 && !finished {
+                            Text("من \(Fmt.number(total))").opacity(0.7)
+                        }
+                    }
+                    .font(.app(13, .heavy))
+                    .foregroundStyle(finished ? .white : Palette.green)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(finished ? Palette.green : Palette.green.opacity(0.07)))
+                }
+            }
+            .padding(16)
+            .card(radius: 20)
+            .opacity(finished ? 0.5 : 1)
+        }
+        .buttonStyle(.plain)
     }
 }
 

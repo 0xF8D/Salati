@@ -31,7 +31,7 @@ struct HomeView: View {
                         .padding(.horizontal, 16)
                         .padding(.top, 16)
                     HStack(spacing: 12) {
-                        Shortcut(icon: "hands.sparkles.fill", title: "أذكار الصلاة", sub: "بعد السلام") {
+                        Shortcut(icon: "hands.sparkles.fill", title: "الأذكار", sub: "الصباح والمساء وغيرها") {
                             model.adhkarSegment = 0
                             model.tab = .adhkar
                         }
