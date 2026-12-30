@@ -8,6 +8,7 @@ import UserNotifications
 
 enum Notifier {
     static let soundName = "adhan.wav"
+    static let bellName = "bell.caf"
     private static let prefix = "adhan."
     private static let days = 12
 
@@ -31,7 +32,27 @@ enum Notifier {
                 let t = PrayerCalculator.times(for: d, at: place.coords)
                 for p in Prayer.prayers where settings.adhanOn(p) {
                     let at = settings.adjusted(t.time(p), for: p)
-                    guard at > now, count < 60 else { continue }
+
+                    // تنبيه قبل الأذان (بصوت جرس)
+                    if settings.preReminderOn {
+                        let mins = settings.preMinutes
+                        let pre = at.addingTimeInterval(-Double(mins) * 60)
+                        if pre > now, count < 62 {
+                            count += 1
+                            let c = UNMutableNotificationContent()
+                            c.title = "اقترب وقت صلاة \(p.name(on: at))"
+                            c.body = "باقي \(Fmt.number(mins)) دقائق على الأذان · \(place.name)"
+                            c.sound = UNNotificationSound(named: UNNotificationSoundName(bellName))
+                            c.threadIdentifier = "adhan"
+                            let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: pre)
+                            let trig = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+                            let id = prefix + "pre.\(Int(pre.timeIntervalSince1970))"
+                            center.add(UNNotificationRequest(identifier: id, content: c, trigger: trig))
+                        }
+                    }
+
+                    // تنبيه الأذان
+                    guard at > now, count < 62 else { continue }
                     count += 1
 
                     let content = UNMutableNotificationContent()

@@ -578,8 +578,8 @@ struct SurahBanner: View {
     }
 }
 
-/// الآيات متصلة مثل المصحف، ورقم كل آية بزخرفة ذهبية.
-/// الضغط على آية يحدّدها مباشرة (بدون اختيار) ويبرزها.
+/// الآيات متصلة مثل المصحف (نص واحد بدون فجوات)، ورقم كل آية بزخرفة ذهبية.
+/// كل آية «رابط» داخلي: الضغط عليها يحدّدها مباشرة (بدون اختيار) ويبرزها بالأخضر.
 struct AyahFlow: View {
     let ayahs: [Ayah]
     let fontSize: Double
@@ -588,54 +588,41 @@ struct AyahFlow: View {
     let onSelect: (AyahRef) -> Void
 
     var body: some View {
-        FlowRTL(hSpacing: 0, vSpacing: fontSize * 0.5) {
-            ForEach(ayahs) { a in
-                let hl = a.ref == selected || a.ref == focus
-                (Text(a.text).foregroundColor(hl ? Palette.green : Palette.ink)
-                 + Text(" \u{06DD}\(Fmt.number(a.ref.ayah)) ").foregroundColor(Palette.gold))
-                    .font(.quran(fontSize))
-                    .lineSpacing(fontSize * 0.55)
-                    .padding(.horizontal, hl ? 4 : 0)
-                    .background(
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .fill(hl ? Palette.green.opacity(0.12) : Color.clear)
-                    )
-                    .contentShape(Rectangle())
-                    .onTapGesture { onSelect(a.ref) }
-            }
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
-/// تخطيط متدفّق من اليمين لليسار (للآيات القابلة للضغط).
-struct FlowRTL: Layout {
-    var hSpacing: CGFloat = 0
-    var vSpacing: CGFloat = 8
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let maxW = proposal.width ?? 360
-        var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0
-        for v in subviews {
-            let s = v.sizeThatFits(.init(width: maxW, height: nil))
-            if x + s.width > maxW && x > 0 { x = 0; y += rowH + vSpacing; rowH = 0 }
-            x += s.width + hSpacing
-            rowH = max(rowH, s.height)
-        }
-        return CGSize(width: maxW, height: y + rowH)
+        Text(attributed)
+            .font(.quran(fontSize))
+            .lineSpacing(fontSize * 0.55)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .tint(Palette.ink)
+            .environment(\.openURL, OpenURLAction { url in
+                guard url.scheme == "ayah",
+                      let s = Int(url.host ?? ""),
+                      let a = Int(url.lastPathComponent) else { return .systemAction }
+                onSelect(AyahRef(surah: s, ayah: a))
+                return .handled
+            })
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let maxW = bounds.width
-        var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0
-        for v in subviews {
-            let s = v.sizeThatFits(.init(width: maxW, height: nil))
-            if x + s.width > maxW && x > 0 { x = 0; y += rowH + vSpacing; rowH = 0 }
-            v.place(at: CGPoint(x: bounds.maxX - x - s.width, y: bounds.minY + y),
-                    anchor: .topLeading, proposal: .init(width: s.width, height: s.height))
-            x += s.width + hSpacing
-            rowH = max(rowH, s.height)
+    private var attributed: AttributedString {
+        var out = AttributedString("")
+        for a in ayahs {
+            let hl = a.ref == selected || a.ref == focus
+            let link = URL(string: "ayah://\(a.ref.surah)/\(a.ref.ayah)")
+
+            var body = AttributedString(a.text)
+            body.foregroundColor = hl ? Palette.green : Palette.ink
+            body.link = link
+            body.underlineStyle = nil
+
+            var num = AttributedString(" \u{06DD}\(Fmt.number(a.ref.ayah)) ")
+            num.foregroundColor = Palette.gold
+            num.link = link
+            num.underlineStyle = nil
+
+            out += body
+            out += num
         }
+        return out
     }
 }
 

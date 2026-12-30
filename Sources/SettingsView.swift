@@ -120,6 +120,26 @@ struct SettingsView: View {
                 .padding(.vertical, 8)
             }
 
+            divider
+            Toggle(isOn: Binding(
+                get: { model.settings.preReminderOn },
+                set: { model.settings.preReminderEnabled = $0 }
+            )) {
+                HStack(spacing: 10) {
+                    icon("bell.badge")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("تنبيه قبل الأذان")
+                            .font(.app(15, .heavy))
+                            .foregroundStyle(Palette.ink)
+                        Text("جرس قبل الأذان بـ \(Fmt.number(model.settings.preMinutes)) دقائق")
+                            .font(.app(12, .medium))
+                            .foregroundStyle(Palette.sub)
+                    }
+                }
+            }
+            .tint(Palette.green)
+            .padding(.vertical, 8)
+
             Text("التنبيه يشغل بداية الأذان (٣٠ ثانية، أقصى مدة يسمح فيها الآيفون). تأكد إن الجوال مو صامت.")
                 .font(.app(12, .medium))
                 .foregroundStyle(Palette.sub)

@@ -249,10 +249,14 @@ struct PrayerSettings: Codable, Equatable {
     var iqamaMinutes: [Int: Int] = [:]
     var adjustMinutes: [Int: Int] = [:]   // تعديل يدوي على الأذان (+/- دقايق)
     var adhanEnabled: [Int: Bool] = [:]
+    var preReminderEnabled: Bool? = nil   // تنبيه قبل الأذان (افتراضي: مفعّل)
+    var preReminderMinutes: Int? = nil    // كم دقيقة قبل الأذان (افتراضي: ٥)
 
     func iqama(for p: Prayer) -> Int { iqamaMinutes[p.rawValue] ?? p.defaultIqama }
     func adjust(for p: Prayer) -> Int { adjustMinutes[p.rawValue] ?? 0 }
     func adhanOn(_ p: Prayer) -> Bool { adhanEnabled[p.rawValue] ?? true }
+    var preReminderOn: Bool { preReminderEnabled ?? true }
+    var preMinutes: Int { max(1, min(preReminderMinutes ?? 5, 30)) }
 
     func adjusted(_ d: Date, for p: Prayer) -> Date {
         d.addingTimeInterval(Double(adjust(for: p)) * 60)
