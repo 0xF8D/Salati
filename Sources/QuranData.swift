@@ -16,9 +16,11 @@ struct Surah: Identifiable, Hashable {
     var kind: String { meccan ? "مكية" : "مدنية" }
 }
 
-struct AyahRef: Codable, Hashable, Comparable {
+struct AyahRef: Codable, Hashable, Comparable, Identifiable {
     let surah: Int
     let ayah: Int
+
+    var id: String { "\(surah)|\(ayah)" }
 
     static func < (a: AyahRef, b: AyahRef) -> Bool {
         a.surah != b.surah ? a.surah < b.surah : a.ayah < b.ayah
@@ -250,5 +252,34 @@ final class QuranProgress: ObservableObject {
     private static func load<T: Decodable>(_ key: String) -> T? {
         guard let d = UserDefaults.standard.data(forKey: key) else { return nil }
         return try? JSONDecoder().decode(T.self, from: d)
+    }
+}
+
+// MARK: - التفسير الميسّر (داخل التطبيق، بدون نت)
+
+final class Tafsir {
+    static let shared = Tafsir()
+
+    private var texts: [String: String] = [:]
+    private var loaded = false
+
+    private init() {}
+
+    private func loadIfNeeded() {
+        guard !loaded else { return }
+        loaded = true
+        guard let url = Bundle.main.url(forResource: "tafsir-muyassar", withExtension: "txt"),
+              let raw = try? String(contentsOf: url, encoding: .utf8) else { return }
+        for line in raw.split(separator: "\n", omittingEmptySubsequences: true) {
+            guard let first = line.first, first.isNumber else { continue }
+            let parts = line.split(separator: "|", maxSplits: 2, omittingEmptySubsequences: false)
+            guard parts.count == 3, let s = Int(parts[0]), let a = Int(parts[1]) else { continue }
+            texts["\(s)|\(a)"] = String(parts[2]).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+    }
+
+    func text(_ r: AyahRef) -> String {
+        loadIfNeeded()
+        return texts["\(r.surah)|\(r.ayah)"] ?? ""
     }
 }

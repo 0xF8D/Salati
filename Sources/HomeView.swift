@@ -66,7 +66,7 @@ struct HomeView: View {
                     Text(greeting(now))
                         .font(.app(13, .bold))
                         .foregroundStyle(Palette.sub)
-                    Text("صلاتي")
+                    Text("ميقات")
                         .font(.amiri(36))
                         .foregroundStyle(Palette.green)
                 }

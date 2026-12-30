@@ -338,6 +338,7 @@ struct QuranReader: View {
     @State private var page: Int
     @State private var focus: AyahRef?
     @State private var selected: AyahRef?
+    @State private var tafsirAyah: AyahRef?
     @State private var showSettings = false
 
     private let quran = Quran.shared
@@ -352,7 +353,7 @@ struct QuranReader: View {
             topBar
             TabView(selection: $page) {
                 ForEach(1...max(1, quran.pageCount), id: \.self) { p in
-                    QuranPageView(page: p, focus: focus, fontSize: progress.fontSize) { ref in
+                    QuranPageView(page: p, focus: focus, selected: selected, fontSize: progress.fontSize) { ref in
                         selected = ref
                     }
                     .tag(p)
@@ -380,12 +381,17 @@ struct QuranReader: View {
                 Button("انسخ الآية") {
                     UIPasteboard.general.string = "\(quran.text(r)) ﴿\(quran.surah(r.surah)?.name ?? ""): \(Fmt.number(r.ayah))﴾"
                 }
+                Button("تفسير الآية") { tafsirAyah = r }
             }
             Button("إلغاء", role: .cancel) {}
         }
         .sheet(isPresented: $showSettings) {
             ReaderSettings()
                 .presentationDetents([.height(220)])
+        }
+        .sheet(item: $tafsirAyah) { r in
+            TafsirSheet(ref: r)
+                .presentationDetents([.medium, .large])
         }
     }
 
@@ -469,6 +475,7 @@ struct ReaderSettings: View {
 struct QuranPageView: View {
     let page: Int
     let focus: AyahRef?
+    var selected: AyahRef? = nil
     let fontSize: Double
     let onSelect: (AyahRef) -> Void
 
@@ -512,7 +519,7 @@ struct QuranPageView: View {
                                     .foregroundStyle(Palette.ink)
                             }
                         }
-                        AyahFlow(ayahs: b.ayahs, fontSize: fontSize, focus: focus, onSelect: onSelect)
+                        AyahFlow(ayahs: b.ayahs, fontSize: fontSize, focus: focus, selected: selected, onSelect: onSelect)
                     }
                     Spacer(minLength: 8)
                     Text(Fmt.number(page))
@@ -571,38 +578,106 @@ struct SurahBanner: View {
     }
 }
 
-/// الآيات متصلة مثل المصحف، ورقم كل آية بزخرفة ذهبية
+/// الآيات متصلة مثل المصحف، ورقم كل آية بزخرفة ذهبية.
+/// الضغط على آية يحدّدها مباشرة (بدون اختيار) ويبرزها.
 struct AyahFlow: View {
     let ayahs: [Ayah]
     let fontSize: Double
     let focus: AyahRef?
+    var selected: AyahRef? = nil
     let onSelect: (AyahRef) -> Void
 
-    @State private var showPicker = false
-
     var body: some View {
-        text
-            .font(.quran(fontSize))
-            .lineSpacing(fontSize * 0.55)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-            .onTapGesture { showPicker = true }
-            .confirmationDialog("اختر الآية", isPresented: $showPicker) {
-                ForEach(ayahs) { a in
-                    Button("الآية \(Fmt.number(a.ref.ayah)): \(String(a.text.prefix(30)))…") { onSelect(a.ref) }
-                }
-                Button("إلغاء", role: .cancel) {}
+        FlowRTL(hSpacing: 0, vSpacing: fontSize * 0.5) {
+            ForEach(ayahs) { a in
+                let hl = a.ref == selected || a.ref == focus
+                (Text(a.text).foregroundColor(hl ? Palette.green : Palette.ink)
+                 + Text(" \u{06DD}\(Fmt.number(a.ref.ayah)) ").foregroundColor(Palette.gold))
+                    .font(.quran(fontSize))
+                    .lineSpacing(fontSize * 0.55)
+                    .padding(.horizontal, hl ? 4 : 0)
+                    .background(
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .fill(hl ? Palette.green.opacity(0.12) : Color.clear)
+                    )
+                    .contentShape(Rectangle())
+                    .onTapGesture { onSelect(a.ref) }
             }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// تخطيط متدفّق من اليمين لليسار (للآيات القابلة للضغط).
+struct FlowRTL: Layout {
+    var hSpacing: CGFloat = 0
+    var vSpacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxW = proposal.width ?? 360
+        var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.init(width: maxW, height: nil))
+            if x + s.width > maxW && x > 0 { x = 0; y += rowH + vSpacing; rowH = 0 }
+            x += s.width + hSpacing
+            rowH = max(rowH, s.height)
+        }
+        return CGSize(width: maxW, height: y + rowH)
     }
 
-    private var text: Text {
-        var t = Text("")
-        for a in ayahs {
-            let isFocus = a.ref == focus
-            t = t + Text(a.text).foregroundColor(isFocus ? Palette.green : Palette.ink)
-            t = t + Text(" \u{06DD}\(Fmt.number(a.ref.ayah)) ").foregroundColor(Palette.gold)
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let maxW = bounds.width
+        var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.init(width: maxW, height: nil))
+            if x + s.width > maxW && x > 0 { x = 0; y += rowH + vSpacing; rowH = 0 }
+            v.place(at: CGPoint(x: bounds.maxX - x - s.width, y: bounds.minY + y),
+                    anchor: .topLeading, proposal: .init(width: s.width, height: s.height))
+            x += s.width + hSpacing
+            rowH = max(rowH, s.height)
         }
-        return t
+    }
+}
+
+/// صفحة تفسير الآية (التفسير الميسّر).
+struct TafsirSheet: View {
+    let ref: AyahRef
+    @Environment(\.dismiss) private var dismiss
+    private let quran = Quran.shared
+
+    var body: some View {
+        let tText = Tafsir.shared.text(ref)
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .trailing, spacing: 16) {
+                    Text(quran.text(ref) + " ﴿\(Fmt.number(ref.ayah))﴾")
+                        .font(.quran(24))
+                        .foregroundStyle(Palette.green)
+                        .lineSpacing(10)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                    Rectangle().fill(Palette.line).frame(height: 1)
+                    Text(tText.isEmpty ? "لا يتوفّر تفسير لهذه الآية." : tText)
+                        .font(.app(16))
+                        .foregroundStyle(Palette.ink)
+                        .lineSpacing(7)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                    Text("التفسير الميسّر")
+                        .font(.app(12, .bold))
+                        .foregroundStyle(Palette.sub)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.top, 4)
+                }
+                .padding(22)
+            }
+            .background(Color(hex: 0xFBF7EC).ignoresSafeArea())
+            .navigationTitle("تفسير · سورة \(quran.surah(ref.surah)?.name ?? "")")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("تم") { dismiss() }.foregroundStyle(Palette.green)
+                }
+            }
+            .environment(\.layoutDirection, .rightToLeft)
+        }
     }
 }

@@ -1,4 +1,4 @@
-// صلاتي — © 0xF8D · Voidenns
+// ميقات — © 0xF8D · Voidenns
 
 import SwiftUI
 
@@ -11,7 +11,7 @@ struct SettingsView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 16) {
-                PageHeader(small: "صلاتي", title: "الإعدادات")
+                PageHeader(small: "ميقات", title: "الإعدادات")
 
                 locationCard
                 adhanCard
@@ -52,7 +52,7 @@ struct SettingsView: View {
             }
             .buttonStyle(.plain)
             if model.location.denied && model.place.automatic {
-                Text("الموقع مقفل. افتح الإعدادات ← صلاتي ← الموقع، أو اختر مدينتك يدوي.")
+                Text("الموقع مقفل. افتح الإعدادات ← ميقات ← الموقع، أو اختر مدينتك يدوي.")
                     .font(.app(12, .medium))
                     .foregroundStyle(Palette.danger)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -205,7 +205,7 @@ struct SettingsView: View {
                 Text("ويدجت شاشة القفل")
                     .font(.app(15, .heavy))
                     .foregroundStyle(Palette.ink)
-                Text("اضغط مطول على شاشة القفل ← تخصيص ← أضف ويدجت ← صلاتي. فيه جدول الصلوات، والعداد للأذان والإقامة.")
+                Text("اضغط مطول على شاشة القفل ← تخصيص ← أضف ويدجت ← ميقات. فيه جدول الصلوات، والعداد للأذان والإقامة.")
                     .font(.app(12, .medium))
                     .foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
@@ -221,7 +221,7 @@ struct SettingsView: View {
 
     private var aboutCard: some View {
         VStack(spacing: 10) {
-            Text("صلاتي")
+            Text("ميقات")
                 .font(.amiri(30))
                 .foregroundStyle(Palette.green)
             Text("نسخة \(UpdateChecker.shared.current)")
