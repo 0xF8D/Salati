@@ -6,6 +6,14 @@
 
 import Foundation
 
+/// لغة الواجهة الحالية (تُحدَّث عند تحميل/تغيير الإعدادات). القرآن والأذكار يبقون عربي دائماً.
+enum AppLang {
+    static var english = false
+}
+
+/// يختار النص حسب لغة الواجهة.
+func L(_ ar: String, _ en: String) -> String { AppLang.english ? en : ar }
+
 enum Prayer: Int, CaseIterable, Codable, Identifiable {
     case fajr, sunrise, dhuhr, asr, maghrib, isha
 
@@ -13,18 +21,18 @@ enum Prayer: Int, CaseIterable, Codable, Identifiable {
 
     var name: String {
         switch self {
-        case .fajr: return "الفجر"
-        case .sunrise: return "الشروق"
-        case .dhuhr: return "الظهر"
-        case .asr: return "العصر"
-        case .maghrib: return "المغرب"
-        case .isha: return "العشاء"
+        case .fajr: return L("الفجر", "Fajr")
+        case .sunrise: return L("الشروق", "Sunrise")
+        case .dhuhr: return L("الظهر", "Dhuhr")
+        case .asr: return L("العصر", "Asr")
+        case .maghrib: return L("المغرب", "Maghrib")
+        case .isha: return L("العشاء", "Isha")
         }
     }
 
     /// يوم الجمعة الظهر يصير «الجمعة»
     func name(on date: Date) -> String {
-        if self == .dhuhr, Calendar.current.component(.weekday, from: date) == 6 { return "الجمعة" }
+        if self == .dhuhr, Calendar.current.component(.weekday, from: date) == 6 { return L("الجمعة", "Jumu'ah") }
         return name
     }
 
@@ -341,32 +349,44 @@ enum Fmt {
 
     /// ٥:٠٧ (بدون ص/م)
     static func time(_ d: Date) -> String {
-        indic(timeF.string(from: d))
+        AppLang.english ? timeF.string(from: d) : indic(timeF.string(from: d))
     }
 
     static func ampm(_ d: Date) -> String {
-        Calendar.current.component(.hour, from: d) < 12 ? "ص" : "م"
+        let am = Calendar.current.component(.hour, from: d) < 12
+        return AppLang.english ? (am ? "AM" : "PM") : (am ? "ص" : "م")
     }
 
     static func number(_ n: Int) -> String {
-        indic(String(n))
+        AppLang.english ? String(n) : indic(String(n))
+    }
+
+    private static func dated(_ d: Date, calendar: Calendar.Identifier?, format: String) -> String {
+        let f = DateFormatter()
+        if let calendar { f.calendar = Calendar(identifier: calendar) }
+        f.locale = Locale(identifier: "en")
+        f.dateFormat = format
+        return f.string(from: d)
     }
 
     static func hijri(_ d: Date) -> String {
-        indic(hijriF.string(from: d))
+        AppLang.english ? dated(d, calendar: .islamicUmmAlQura, format: "d MMMM yyyy") + " AH"
+                        : indic(hijriF.string(from: d))
     }
 
     static func gregorian(_ d: Date) -> String {
-        indic(gregF.string(from: d))
+        AppLang.english ? dated(d, calendar: nil, format: "EEEE d MMMM")
+                        : indic(gregF.string(from: d))
     }
 
     /// «٢٨ د» أو «١ س ١٢ د»
     static func remaining(_ seconds: TimeInterval) -> String {
         let total = max(0, Int(ceil(seconds / 60)))
         let h = total / 60, m = total % 60
-        if h == 0 { return "\(number(m)) د" }
-        if m == 0 { return "\(number(h)) س" }
-        return "\(number(h)) س \(number(m)) د"
+        let H = L("س", "h"), M = L("د", "min")
+        if h == 0 { return "\(number(m)) \(M)" }
+        if m == 0 { return "\(number(h)) \(H)" }
+        return "\(number(h)) \(H) \(number(m)) \(M)"
     }
 
     /// 28:31 أو 1:05:09 (أرقام إنجليزية للعداد الكبير)

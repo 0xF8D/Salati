@@ -26,6 +26,7 @@ struct PrayerEntry: TimelineEntry {
     static func make(at now: Date) -> PrayerEntry {
         let place = SharedStore.place ?? .fallback
         let settings = SharedStore.settings
+        AppLang.english = settings.english == true
         let t = PrayerCalculator.times(for: now, at: place.coords)
         let day = Prayer.allCases.map { ($0, settings.adjusted(t.time($0), for: $0)) }
         let m = PrayerSchedule.moment(at: now, coords: place.coords, settings: settings)
@@ -52,7 +53,7 @@ struct PrayerProvider: TimelineProvider {
 }
 
 private let shortNames: [Prayer: String] = [
-    .fajr: "فجر", .sunrise: "شروق", .dhuhr: "ظهر", .asr: "عصر", .maghrib: "مغرب", .isha: "عشاء",
+    .fajr: L("فجر","Fajr"), .sunrise: L("شروق","Sun"), .dhuhr: L("ظهر","Dhuhr"), .asr: L("عصر","Asr"), .maghrib: L("مغرب","Mgrb"), .isha: L("عشاء","Isha"),
 ]
 
 // MARK: - ١) جدول الصلوات
@@ -62,8 +63,8 @@ struct TimesWidget: Widget {
         StaticConfiguration(kind: SharedStore.widgetKind, provider: PrayerProvider()) { e in
             TimesView(entry: e).widgetBackgroundCompat()
         }
-        .configurationDisplayName("مواقيت اليوم")
-        .description("الصلوات الست، والجاية مظللة")
+        .configurationDisplayName(L("مواقيت اليوم","Today's times"))
+        .description(L("الصلوات الست، والجاية مظللة","The six prayers, next one highlighted"))
         .supportedFamilies([.accessoryRectangular, .systemMedium])
     }
 }
@@ -123,7 +124,7 @@ struct TimesView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(entry.moment.phase == .iqama ? "الإقامة بعد" : "الصلاة الجاية")
+                    Text(entry.moment.phase == .iqama ? L("الإقامة بعد","Iqama in") : L("الصلاة الجاية","Next prayer"))
                         .font(.system(size: 11, weight: .bold, design: .rounded))
                         .foregroundStyle(Palette.mint)
                     Text(entry.moment.prayer.name(on: entry.moment.adhan))
@@ -132,7 +133,7 @@ struct TimesView: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text("باقي")
+                    Text(L("باقي","Left"))
                         .font(.system(size: 11, weight: .bold, design: .rounded))
                         .foregroundStyle(Palette.mint)
                     Text(timerInterval: entry.date...max(entry.date, entry.moment.target), countsDown: true)
@@ -170,8 +171,8 @@ struct CountdownWidget: Widget {
         StaticConfiguration(kind: "SalatiCountdown", provider: PrayerProvider()) { e in
             CountdownView(entry: e).widgetBackgroundCompat()
         }
-        .configurationDisplayName("العداد")
-        .description("كم باقي على الأذان، وبعد الأذان كم باقي على الإقامة")
+        .configurationDisplayName(L("العداد","Countdown"))
+        .description(L("كم باقي على الأذان، وبعد الأذان كم باقي على الإقامة","Time to adhan, then to iqama"))
         .supportedFamilies([.accessoryRectangular, .accessoryInline])
     }
 }
@@ -182,7 +183,7 @@ struct CountdownView: View {
 
     private var m: PrayerMoment { entry.moment }
     private var title: String {
-        (m.phase == .iqama ? "إقامة " : "أذان ") + m.prayer.name(on: m.adhan)
+        (m.phase == .iqama ? L("إقامة ","Iqama ") : L("أذان ","Adhan ")) + m.prayer.name(on: m.adhan)
     }
 
     var body: some View {
@@ -204,7 +205,7 @@ struct CountdownView: View {
                 }
                 .widgetAccentable()
                 HStack(spacing: 4) {
-                    Text("بعد")
+                    Text(L("بعد","In"))
                         .font(.system(size: 20, weight: .heavy, design: .rounded))
                     Text(timerInterval: entry.date...max(entry.date, m.target), countsDown: true)
                         .font(.system(size: 20, weight: .heavy, design: .rounded))
@@ -233,8 +234,8 @@ struct NextPrayerWidget: Widget {
         StaticConfiguration(kind: "SalatiNext", provider: PrayerProvider()) { e in
             NextPrayerView(entry: e).widgetBackgroundCompat()
         }
-        .configurationDisplayName("الصلاة الجاية")
-        .description("اسم الصلاة الجاية ووقتها")
+        .configurationDisplayName(L("الصلاة الجاية","Next prayer"))
+        .description(L("اسم الصلاة الجاية ووقتها","The next prayer and its time"))
         .supportedFamilies([.accessoryCircular, .systemSmall])
     }
 }
@@ -271,7 +272,7 @@ struct NextPrayerView: View {
 
     private var small: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(m.phase == .iqama ? "الإقامة" : "الصلاة الجاية")
+            Text(m.phase == .iqama ? L("الإقامة","Iqama") : L("الصلاة الجاية","Next prayer"))
                 .font(.system(size: 12, weight: .bold, design: .rounded))
                 .foregroundStyle(Palette.mint)
             Spacer(minLength: 0)
@@ -279,7 +280,7 @@ struct NextPrayerView: View {
                 .font(.custom("Amiri-Bold", size: 30))
                 .foregroundStyle(Palette.goldLight)
             HStack(spacing: 4) {
-                Text("بعد")
+                Text(L("بعد","In"))
                 Text(timerInterval: entry.date...max(entry.date, m.target), countsDown: true)
                     .monospacedDigit()
                     .environment(\.layoutDirection, .leftToRight)

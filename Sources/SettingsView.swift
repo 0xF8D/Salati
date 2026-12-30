@@ -11,7 +11,7 @@ struct SettingsView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 16) {
-                PageHeader(small: "ميقات", title: "الإعدادات")
+                PageHeader(small: L("ميقات","Miqat"), title: L("الإعدادات","Settings"))
 
                 locationCard
                 appearanceCard
@@ -38,14 +38,14 @@ struct SettingsView: View {
 
     private var locationCard: some View {
         VStack(spacing: 0) {
-            row(icon: "mappin.circle.fill", title: "المدينة", value: model.place.name)
+            row(icon: "mappin.circle.fill", title: L("المدينة","City"), value: model.place.name)
             divider
             Button {
                 model.useAutomaticLocation()
             } label: {
                 HStack {
-                    row(icon: "location.fill", title: "حدد موقعي تلقائياً",
-                        value: model.place.automatic ? "مفعّل" : nil)
+                    row(icon: "location.fill", title: L("حدد موقعي تلقائياً","Use my location"),
+                        value: model.place.automatic ? L("مفعّل","On") : nil)
                     if model.place.automatic {
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.green)
                     }
@@ -53,7 +53,7 @@ struct SettingsView: View {
             }
             .buttonStyle(.plain)
             if model.location.denied && model.place.automatic {
-                Text("الموقع مقفل. افتح الإعدادات ← ميقات ← الموقع، أو اختر مدينتك يدوي.")
+                Text(L("الموقع مقفل. افتح الإعدادات ← ميقات ← الموقع، أو اختر مدينتك يدوي.","Location is off. Open Settings ← Miqat ← Location, or pick your city manually."))
                     .font(.app(12, .medium))
                     .foregroundStyle(Palette.danger)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -64,13 +64,13 @@ struct SettingsView: View {
                 pickCity = true
             } label: {
                 HStack {
-                    row(icon: "list.bullet", title: "اختر مدينة يدوي", value: nil)
+                    row(icon: "list.bullet", title: L("اختر مدينة يدوي","Pick a city"), value: nil)
                     Image(systemName: "chevron.left").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.sub)
                 }
             }
             .buttonStyle(.plain)
             divider
-            row(icon: "function", title: "طريقة الحساب", value: "أم القرى")
+            row(icon: "function", title: L("طريقة الحساب","Method"), value: L("أم القرى","Umm al-Qura"))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
@@ -84,7 +84,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 icon("circle.lefthalf.filled")
-                Text("المظهر")
+                Text(L("المظهر","Appearance"))
                     .font(.app(16, .heavy))
                     .foregroundStyle(Palette.ink)
                 Spacer()
@@ -92,7 +92,21 @@ struct SettingsView: View {
             Segments(selection: Binding(
                 get: { model.settings.appearance ?? 0 },
                 set: { model.settings.appearance = $0 }
-            ), items: ["حسب النظام", "فاتح", "داكن"])
+            ), items: [L("حسب النظام","System"), L("فاتح","Light"), L("داكن","Dark")])
+
+            Rectangle().fill(Palette.line).frame(height: 1).padding(.vertical, 2)
+            Toggle(isOn: Binding(
+                get: { model.settings.english == true },
+                set: { model.settings.english = $0 }
+            )) {
+                HStack(spacing: 10) {
+                    icon("character.bubble")
+                    Text(L("اللغة الإنقليزية", "English"))
+                        .font(.app(15, .heavy))
+                        .foregroundStyle(Palette.ink)
+                }
+            }
+            .tint(Palette.green)
         }
         .padding(16)
         .card(radius: 20)
@@ -101,7 +115,7 @@ struct SettingsView: View {
     private var adhanCard: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("تنبيه الأذان")
+                Text(L("تنبيه الأذان","Adhan alert"))
                     .font(.app(16, .heavy))
                     .foregroundStyle(Palette.ink)
                 Spacer()
@@ -110,7 +124,7 @@ struct SettingsView: View {
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: player.playing ? "stop.fill" : "play.fill")
-                        Text(player.playing ? "وقّف" : "اسمع الصوت")
+                        Text(player.playing ? L("وقّف","Stop") : L("اسمع الصوت","Play sound"))
                     }
                     .font(.app(13, .heavy))
                     .foregroundStyle(.white)
@@ -147,10 +161,10 @@ struct SettingsView: View {
                 HStack(spacing: 10) {
                     icon("bell.badge")
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("تنبيه قبل الأذان")
+                        Text(L("تنبيه قبل الأذان","Pre-adhan reminder"))
                             .font(.app(15, .heavy))
                             .foregroundStyle(Palette.ink)
-                        Text("جرس قبل الأذان بـ \(Fmt.number(model.settings.preMinutes)) دقائق")
+                        Text(L("جرس قبل الأذان بـ ","A bell ") + Fmt.number(model.settings.preMinutes) + L(" دقائق"," min before adhan"))
                             .font(.app(12, .medium))
                             .foregroundStyle(Palette.sub)
                     }
@@ -159,7 +173,7 @@ struct SettingsView: View {
             .tint(Palette.green)
             .padding(.vertical, 8)
 
-            Text("التنبيه يشغل بداية الأذان (٣٠ ثانية، أقصى مدة يسمح فيها الآيفون). تأكد إن الجوال مو صامت.")
+            Text(L("التنبيه يشغل بداية الأذان (٣٠ ثانية، أقصى مدة يسمح فيها الآيفون). تأكد إن الجوال مو صامت.","The alert plays the start of the adhan (30s, the iOS max). Make sure your phone isn't silent."))
                 .font(.app(12, .medium))
                 .foregroundStyle(Palette.sub)
                 .padding(.vertical, 10)
@@ -173,7 +187,7 @@ struct SettingsView: View {
 
     private var iqamaCard: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("وقت الإقامة بعد الأذان")
+            Text(L("وقت الإقامة بعد الأذان","Iqama time after adhan"))
                 .font(.app(16, .heavy))
                 .foregroundStyle(Palette.ink)
                 .padding(.vertical, 12)
@@ -183,7 +197,7 @@ struct SettingsView: View {
                               value: Binding(
                                 get: { model.settings.iqama(for: p) },
                                 set: { model.settings.iqamaMinutes[p.rawValue] = $0 }
-                              ), suffix: "د")
+                              ), suffix: L("د","min"))
             }
         }
         .padding(.horizontal, 16)
@@ -201,10 +215,10 @@ struct SettingsView: View {
             } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("تعديل المواقيت يدوي")
+                        Text(L("تعديل المواقيت يدوي","Adjust times manually"))
                             .font(.app(16, .heavy))
                             .foregroundStyle(Palette.ink)
-                        Text("لو مسجد حيكم يأذن قبل أو بعد بدقايق")
+                        Text(L("لو مسجد حيكم يأذن قبل أو بعد بدقايق","If your local mosque calls a few minutes earlier or later"))
                             .font(.app(12, .medium))
                             .foregroundStyle(Palette.sub)
                     }
@@ -225,7 +239,7 @@ struct SettingsView: View {
                                   value: Binding(
                                     get: { model.settings.adjust(for: p) },
                                     set: { model.settings.adjustMinutes[p.rawValue] = $0 }
-                                  ), suffix: "د", signed: true)
+                                  ), suffix: L("د","min"), signed: true)
                 }
             }
         }
@@ -241,10 +255,10 @@ struct SettingsView: View {
         HStack(alignment: .top, spacing: 12) {
             icon("lock.iphone")
             VStack(alignment: .leading, spacing: 4) {
-                Text("ويدجت شاشة القفل")
+                Text(L("ويدجت شاشة القفل","Lock-screen widget"))
                     .font(.app(15, .heavy))
                     .foregroundStyle(Palette.ink)
-                Text("اضغط مطول على شاشة القفل ← تخصيص ← أضف ويدجت ← ميقات. فيه جدول الصلوات، والعداد للأذان والإقامة.")
+                Text(L("اضغط مطول على شاشة القفل ← تخصيص ← أضف ويدجت ← ميقات. فيه جدول الصلوات، والعداد للأذان والإقامة.","Long-press the lock screen ← Customize ← add a widget ← Miqat. It shows the prayer schedule and the adhan/iqama countdown."))
                     .font(.app(12, .medium))
                     .foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
@@ -260,10 +274,10 @@ struct SettingsView: View {
 
     private var aboutCard: some View {
         VStack(spacing: 10) {
-            Text("ميقات")
+            Text(L("ميقات","Miqat"))
                 .font(.amiri(30))
                 .foregroundStyle(Palette.green)
-            Text("نسخة \(UpdateChecker.shared.current)")
+            Text(L("نسخة ","Version ") + UpdateChecker.shared.current)
                 .font(.app(12, .bold))
                 .foregroundStyle(Palette.sub)
 
@@ -277,13 +291,13 @@ struct SettingsView: View {
 
             HStack(spacing: 14) {
                 Link(destination: AppLinks.privacy) {
-                    Text("سياسة الخصوصية")
+                    Text(L("سياسة الخصوصية","Privacy Policy"))
                 }
                 Link(destination: AppLinks.support) {
-                    Text("الدعم")
+                    Text(L("الدعم","Support"))
                 }
                 Link(destination: AppLinks.site) {
-                    Text("الموقع")
+                    Text(L("الموقع","Website"))
                 }
             }
             .font(.app(12, .heavy))
@@ -419,12 +433,12 @@ struct CityPicker: View {
                     }
                 }
             }
-            .searchable(text: $query, prompt: "ابحث عن مدينة")
-            .navigationTitle("اختر مدينتك")
+            .searchable(text: $query, prompt: L("ابحث عن مدينة","Search for a city"))
+            .navigationTitle(L("اختر مدينتك","Choose your city"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("إغلاق") { dismiss() }
+                    Button(L("إغلاق","Done")) { dismiss() }
                 }
             }
         }

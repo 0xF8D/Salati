@@ -23,7 +23,7 @@ struct QuranHomeView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 0) {
-                PageHeader(small: "١١٤ سورة · بدون نت", title: "القرآن الكريم",
+                PageHeader(small: L("١١٤ سورة · بدون نت","114 Surahs · Offline"), title: L("القرآن الكريم","The Holy Quran"),
                            trailing: AnyView(searchButton))
 
                 if searching {
@@ -41,7 +41,7 @@ struct QuranHomeView: View {
                         .padding(.horizontal, 16)
                         .padding(.top, 10)
                 } else {
-                    Segments(selection: $segment, items: ["السور", "الأجزاء", "المحفوظات"])
+                    Segments(selection: $segment, items: [L("السور","Surahs"), L("الأجزاء","Juz"), L("المحفوظات","Saved")])
                         .padding(.horizontal, 16)
                         .padding(.top, 14)
 
@@ -69,7 +69,7 @@ struct QuranHomeView: View {
         Button {
             withAnimation { searching.toggle(); if !searching { query = "" } }
         } label: {
-            Pill(icon: searching ? "xmark" : "magnifyingglass", text: searching ? "إغلاق" : "بحث")
+            Pill(icon: searching ? "xmark" : "magnifyingglass", text: searching ? L("إغلاق","Close") : L("بحث","Search"))
         }
         .buttonStyle(.plain)
     }
@@ -78,7 +78,7 @@ struct QuranHomeView: View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(Palette.sub)
-            TextField("اسم السورة أو كلمة من آية", text: $query)
+            TextField(L("اسم السورة أو كلمة من آية","Surah name or a word"), text: $query)
                 .font(.app(15, .bold))
                 .foregroundStyle(Palette.ink)
                 .autocorrectionDisabled()
@@ -93,11 +93,11 @@ struct QuranHomeView: View {
         let a = quran.searchAyahs(query)
         LazyVStack(alignment: .leading, spacing: 0) {
             if !s.isEmpty {
-                SectionTitle(text: "السور").padding(.bottom, 4)
+                SectionTitle(text: L("السور","Surahs")).padding(.bottom, 4)
                 surahList(s)
             }
             if !a.isEmpty {
-                SectionTitle(text: "الآيات (\(Fmt.number(a.count)))")
+                SectionTitle(text: "\(L("الآيات","Ayahs")) (\(Fmt.number(a.count)))")
                     .padding(.top, 14)
                     .padding(.bottom, 6)
                 ForEach(a) { ay in
@@ -123,7 +123,7 @@ struct QuranHomeView: View {
                 }
             }
             if s.isEmpty && a.isEmpty {
-                Text(query.count < 3 ? "اكتب ٣ حروف أو أكثر للبحث في الآيات" : "ما لقينا شي")
+                Text(query.count < 3 ? L("اكتب ٣ حروف أو أكثر للبحث في الآيات","Type 3+ letters to search ayahs") : L("ما لقينا شي","Nothing found"))
                     .font(.app(14, .bold))
                     .foregroundStyle(Palette.sub)
                     .frame(maxWidth: .infinity)
@@ -140,15 +140,15 @@ struct QuranHomeView: View {
         return GreenPanel(radius: 24) {
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(page == nil ? "ابدأ القراءة" : "كمّل من حيث وقفت")
+                    Text(page == nil ? L("ابدأ القراءة","Start reading") : L("كمّل من حيث وقفت","Continue where you left off"))
                         .font(.app(12, .bold))
                         .foregroundStyle(Palette.mint)
-                    Text("سورة \(surah?.name ?? "الفاتحة")")
+                    Text("\(L("سورة","Surah")) \(surah?.name ?? "الفاتحة")")
                         .font(.amiri(26))
                         .foregroundStyle(Palette.goldLight)
                     Text(page.map { p in
-                        (ref.map { "الآية \(Fmt.number($0.ayah)) · " } ?? "") + "الصفحة \(Fmt.number(p))"
-                    } ?? "الصفحة ١")
+                        (ref.map { "\(L("الآية","Ayah")) \(Fmt.number($0.ayah)) · " } ?? "") + "\(L("الصفحة","Page")) \(Fmt.number(p))"
+                    } ?? L("الصفحة ١","Page 1"))
                         .font(.app(12, .bold))
                         .foregroundStyle(Palette.mint)
                 }
@@ -157,7 +157,7 @@ struct QuranHomeView: View {
                     openPage = PageTarget(page: page ?? 1, focus: ref)
                 } label: {
                     HStack(spacing: 6) {
-                        Text(page == nil ? "ابدأ" : "كمّل")
+                        Text(page == nil ? L("ابدأ","Start") : L("كمّل","Continue"))
                         Image(systemName: "arrow.left")
                     }
                     .font(.app(14, .heavy))
@@ -180,10 +180,10 @@ struct QuranHomeView: View {
                 HStack(spacing: 12) {
                     OctagonNumber(n: s.number)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("سورة \(s.name)")
+                        Text("\(L("سورة","Surah")) \(s.name)")
                             .font(.app(15, .heavy))
                             .foregroundStyle(Palette.ink)
-                        Text("\(s.kind) · \(Fmt.number(s.ayahCount)) آية · ص \(Fmt.number(quran.page(of: AyahRef(surah: s.number, ayah: 1))))")
+                        Text("\(s.kind) · \(Fmt.number(s.ayahCount)) \(L("آية","ayahs")) · \(L("ص","p.")) \(Fmt.number(quran.page(of: AyahRef(surah: s.number, ayah: 1))))")
                             .font(.app(11, .bold))
                             .foregroundStyle(Palette.sub)
                     }
@@ -209,7 +209,7 @@ struct QuranHomeView: View {
                                    "التاسع والعشرون", "الثلاثون"]
 
     static func juzName(_ j: Int) -> String {
-        j >= 1 && j <= 30 ? "الجزء \(juzNames[j - 1])" : "الجزء \(Fmt.number(j))"
+        AppLang.english ? "Juz \(Fmt.number(j))" : (j >= 1 && j <= 30 ? "الجزء \(juzNames[j - 1])" : "الجزء \(Fmt.number(j))")
     }
 
     private var juzList: some View {
@@ -229,7 +229,7 @@ struct QuranHomeView: View {
                             .foregroundStyle(Palette.sub)
                     }
                     Spacer()
-                    Text("ص \(Fmt.number(quran.juzStartPage(j)))")
+                    Text("\(L("ص","p.")) \(Fmt.number(quran.juzStartPage(j)))")
                         .font(.app(13, .heavy))
                         .foregroundStyle(Palette.gold)
                 }
@@ -249,10 +249,10 @@ struct QuranHomeView: View {
                 Image(systemName: "bookmark")
                     .font(.system(size: 30, weight: .semibold))
                     .foregroundStyle(Palette.gold)
-                Text("ما عندك محفوظات")
+                Text(L("ما عندك محفوظات","No saved ayahs yet"))
                     .font(.app(16, .heavy))
                     .foregroundStyle(Palette.ink)
-                Text("وأنت تقرأ، اضغط على أي آية واحفظها عشان ترجع لها.")
+                Text(L("وأنت تقرأ، اضغط على أي آية واحفظها عشان ترجع لها.","While reading, tap any ayah and save it to return to it."))
                     .font(.app(13, .medium))
                     .foregroundStyle(Palette.sub)
                     .multilineTextAlignment(.center)
@@ -272,7 +272,7 @@ struct QuranHomeView: View {
                                 .font(.app(14, .heavy))
                                 .foregroundStyle(Palette.ink)
                             Spacer()
-                            Text("ص \(Fmt.number(quran.page(of: b.ref)))")
+                            Text("\(L("ص","p.")) \(Fmt.number(quran.page(of: b.ref)))")
                                 .font(.app(12, .bold))
                                 .foregroundStyle(Palette.sub)
                         }
@@ -289,7 +289,7 @@ struct QuranHomeView: View {
                 .buttonStyle(.plain)
                 .contextMenu {
                     Button(role: .destructive) { progress.remove(b) } label: {
-                        Label("احذف من المحفوظات", systemImage: "trash")
+                        Label(L("احذف من المحفوظات","Remove bookmark"), systemImage: "trash")
                     }
                 }
             }
@@ -371,19 +371,19 @@ struct QuranReader: View {
         .confirmationDialog(selectedTitle, isPresented: Binding(get: { selected != nil }, set: { if !$0 { selected = nil } }),
                             titleVisibility: .visible) {
             if let r = selected {
-                Button(progress.isBookmarked(r) ? "شيلها من المحفوظات" : "احفظ الآية") {
+                Button(progress.isBookmarked(r) ? L("شيلها من المحفوظات","Remove bookmark") : L("احفظ الآية","Save ayah")) {
                     progress.toggleBookmark(r)
                 }
-                Button("هنا وقفت") {
+                Button(L("هنا وقفت","Mark my place")) {
                     progress.lastAyah = r
                     progress.lastPage = quran.page(of: r)
                 }
-                Button("انسخ الآية") {
+                Button(L("انسخ الآية","Copy ayah")) {
                     UIPasteboard.general.string = "\(quran.text(r)) ﴿\(quran.surah(r.surah)?.name ?? ""): \(Fmt.number(r.ayah))﴾"
                 }
-                Button("تفسير الآية") { tafsirAyah = r }
+                Button(L("تفسير الآية","Tafsir")) { tafsirAyah = r }
             }
-            Button("إلغاء", role: .cancel) {}
+            Button(L("إلغاء","Cancel"), role: .cancel) {}
         }
         .sheet(isPresented: $showSettings) {
             ReaderSettings()
@@ -417,7 +417,7 @@ struct QuranReader: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "chevron.right")
-                    Text("الفهرس")
+                    Text(L("الفهرس","Index"))
                 }
                 .font(.app(14, .heavy))
                 .foregroundStyle(Palette.green)
@@ -454,7 +454,7 @@ struct ReaderSettings: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Text("حجم الخط")
+            Text(L("حجم الخط","Font size"))
                 .font(.app(16, .heavy))
                 .foregroundStyle(Palette.ink)
             HStack(spacing: 14) {
@@ -643,12 +643,12 @@ struct TafsirSheet: View {
                         .lineSpacing(10)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                     Rectangle().fill(Palette.line).frame(height: 1)
-                    Text(tText.isEmpty ? "لا يتوفّر تفسير لهذه الآية." : tText)
+                    Text(tText.isEmpty ? L("لا يتوفّر تفسير لهذه الآية.","No tafsir available for this ayah.") : tText)
                         .font(.app(16))
                         .foregroundStyle(Palette.ink)
                         .lineSpacing(7)
                         .frame(maxWidth: .infinity, alignment: .trailing)
-                    Text("التفسير الميسّر")
+                    Text(L("التفسير الميسّر","Tafsir al-Muyassar"))
                         .font(.app(12, .bold))
                         .foregroundStyle(Palette.sub)
                         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -657,11 +657,11 @@ struct TafsirSheet: View {
                 .padding(22)
             }
             .background(dynColor(0xFBF7EC, 0x0F1713).ignoresSafeArea())
-            .navigationTitle("تفسير · سورة \(quran.surah(ref.surah)?.name ?? "")")
+            .navigationTitle("\(L("تفسير","Tafsir")) · \(quran.surah(ref.surah)?.name ?? "")")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("تم") { dismiss() }.foregroundStyle(Palette.green)
+                    Button(L("تم","Done")) { dismiss() }.foregroundStyle(Palette.green)
                 }
             }
             .environment(\.layoutDirection, .rightToLeft)

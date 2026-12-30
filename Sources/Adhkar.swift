@@ -94,7 +94,7 @@ struct AdhkarView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                PageHeader(small: "اذكر الله يذكرك", title: "الأذكار")
+                PageHeader(small: L("اذكر الله يذكرك","Remember Allah"), title: L("الأذكار","Adhkar"))
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 10) {
                         ForEach(AdhkarData.categories) { c in
@@ -106,9 +106,9 @@ struct AdhkarView: View {
                             .buttonStyle(.plain)
                         }
                         NavigationLink {
-                            TasbihView().navigationTitle("المسبحة").navigationBarTitleDisplayMode(.inline)
+                            TasbihView().navigationTitle(L("المسبحة","Tasbih")).navigationBarTitleDisplayMode(.inline)
                         } label: {
-                            menuRow(icon: "circle.hexagongrid.fill", title: "المسبحة", sub: "عدّاد التسبيح")
+                            menuRow(icon: "circle.hexagongrid.fill", title: L("المسبحة","Tasbih"), sub: L("عدّاد التسبيح","Dhikr counter"))
                         }
                         .buttonStyle(.plain)
                         Color.clear.frame(height: 90)
@@ -165,7 +165,7 @@ struct DhikrListView: View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 12) {
                 HStack {
-                    Text("خلصت \(Fmt.number(doneCount)) من \(Fmt.number(items.count))")
+                    Text("\(L("خلصت ",""))\(Fmt.number(doneCount))\(L(" من "," of "))\(Fmt.number(items.count))\(L(""," done"))")
                         .font(.app(13, .heavy))
                         .foregroundStyle(Palette.sub)
                     Spacer()
@@ -187,7 +187,7 @@ struct DhikrListView: View {
                         Image(systemName: "checkmark.seal.fill")
                             .font(.system(size: 34))
                             .foregroundStyle(Palette.gold)
-                        Text("تقبّل الله منك")
+                        Text(L("تقبّل الله منك","May Allah accept it"))
                             .font(.amiri(26))
                             .foregroundStyle(Palette.green)
                     }
@@ -246,7 +246,7 @@ struct DhikrListView: View {
                             Text(Fmt.number(l))
                         }
                         if total > 1 && !finished {
-                            Text("من \(Fmt.number(total))").opacity(0.7)
+                            Text("\(L("من","of")) \(Fmt.number(total))").opacity(0.7)
                         }
                     }
                     .font(.app(13, .heavy))
@@ -288,8 +288,8 @@ struct AfterPrayerAdhkar: View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 12) {
                 HStack(spacing: 8) {
-                    chip("الفجر والمغرب", on: fajrMaghrib) { set(fajrMaghrib: true) }
-                    chip("الظهر والعصر والعشاء", on: !fajrMaghrib) { set(fajrMaghrib: false) }
+                    chip(L("الفجر والمغرب","Fajr & Maghrib"), on: fajrMaghrib) { set(fajrMaghrib: true) }
+                    chip(L("الظهر والعصر والعشاء","Dhuhr, Asr & Isha"), on: !fajrMaghrib) { set(fajrMaghrib: false) }
                     Spacer()
                     Button {
                         withAnimation { remaining = [:] }
@@ -304,11 +304,11 @@ struct AfterPrayerAdhkar: View {
                 }
 
                 HStack {
-                    Text("خلصت \(Fmt.number(doneCount)) من \(Fmt.number(items.count))")
+                    Text("\(L("خلصت ",""))\(Fmt.number(doneCount))\(L(" من "," of "))\(Fmt.number(items.count))\(L(""," done"))")
                         .font(.app(13, .heavy))
                         .foregroundStyle(Palette.sub)
                     Spacer()
-                    Text("اضغط على الذكر عشان تعد")
+                    Text(L("اضغط على الذكر عشان تعد","Tap a dhikr to count"))
                         .font(.app(12, .medium))
                         .foregroundStyle(Palette.sub)
                 }
@@ -323,7 +323,7 @@ struct AfterPrayerAdhkar: View {
                         Image(systemName: "checkmark.seal.fill")
                             .font(.system(size: 34))
                             .foregroundStyle(Palette.gold)
-                        Text("تقبّل الله منك")
+                        Text(L("تقبّل الله منك","May Allah accept it"))
                             .font(.amiri(26))
                             .foregroundStyle(Palette.green)
                     }
@@ -410,7 +410,7 @@ struct AfterPrayerAdhkar: View {
                             Text(Fmt.number(l))
                         }
                         if total > 1 && !finished {
-                            Text("من \(Fmt.number(total))").opacity(0.7)
+                            Text("\(L("من","of")) \(Fmt.number(total))").opacity(0.7)
                         }
                     }
                     .font(.app(13, .heavy))
@@ -558,10 +558,10 @@ struct TasbihView: View {
                     .padding(.top, 6)
 
                 HStack(spacing: 12) {
-                    stat("اليوم", store.today)
-                    stat("المجموع", store.allTime)
+                    stat(L("اليوم","Today"), store.today)
+                    stat(L("المجموع","Total"), store.allTime)
                     if !store.isSequence && store.target > 0 {
-                        stat("الدورات", store.rounds)
+                        stat(L("الدورات","Rounds"), store.rounds)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -570,13 +570,13 @@ struct TasbihView: View {
                     Button {
                         confirmReset = true
                     } label: {
-                        Label("صفّر", systemImage: "arrow.counterclockwise")
+                        Label(L("صفّر","Reset"), systemImage: "arrow.counterclockwise")
                     }
                     Button {
                         haptics.toggle()
                         Haptics.enabled = haptics
                     } label: {
-                        Label(haptics ? "الاهتزاز شغال" : "الاهتزاز مقفل",
+                        Label(haptics ? L("الاهتزاز شغال","Haptics on") : L("الاهتزاز مقفل","Haptics off"),
                               systemImage: haptics ? "iphone.radiowaves.left.and.right" : "iphone.slash")
                     }
                 }
@@ -592,16 +592,16 @@ struct TasbihView: View {
             }
             .readableWidth()
         }
-        .confirmationDialog("تبي تصفر العداد؟", isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("صفّر", role: .destructive) { withAnimation { store.reset() } }
-            Button("إلغاء", role: .cancel) {}
+        .confirmationDialog(L("تبي تصفر العداد؟","Reset the counter?"), isPresented: $confirmReset, titleVisibility: .visible) {
+            Button(L("صفّر","Reset"), role: .destructive) { withAnimation { store.reset() } }
+            Button(L("إلغاء","Cancel"), role: .cancel) {}
         }
     }
 
     private var phrasePicker: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                pill("بعد الصلاة ٣٣×٣", on: store.isSequence) { store.select(-1) }
+                pill(L("بعد الصلاة ٣٣×٣","After prayer 33×3"), on: store.isSequence) { store.select(-1) }
                 ForEach(TasbihStore.phrases.indices, id: \.self) { i in
                     pill(TasbihStore.phrases[i], on: store.phrase == i) { store.select(i) }
                 }
@@ -612,11 +612,11 @@ struct TasbihView: View {
 
     private var targetPicker: some View {
         HStack(spacing: 8) {
-            Text("العدد")
+            Text(L("العدد","Count"))
                 .font(.app(12, .heavy))
                 .foregroundStyle(Palette.sub)
             ForEach(TasbihStore.targets, id: \.self) { t in
-                pill(t == 0 ? "بدون حد" : Fmt.number(t), on: store.target == t) {
+                pill(t == 0 ? L("بدون حد","No limit") : Fmt.number(t), on: store.target == t) {
                     store.target = t
                     store.count = 0
                     store.rounds = 0
@@ -671,7 +671,7 @@ struct TasbihView: View {
                         Image(systemName: "checkmark.seal.fill")
                             .font(.system(size: 40))
                             .foregroundStyle(Palette.goldLight)
-                        Text("تقبّل الله")
+                        Text(L("تقبّل الله","Allah accept it"))
                             .font(.amiri(28))
                             .foregroundStyle(Palette.cream)
                     } else {
@@ -687,7 +687,7 @@ struct TasbihView: View {
                             .foregroundStyle(Palette.cream)
                             .contentTransition(.numericText())
                         if store.currentTarget > 0 {
-                            Text("من \(Fmt.number(store.currentTarget))")
+                            Text("\(L("من","of")) \(Fmt.number(store.currentTarget))")
                                 .font(.app(13, .bold))
                                 .foregroundStyle(Palette.mint)
                         }
@@ -702,7 +702,7 @@ struct TasbihView: View {
         .disabled(store.sequenceDone)
         .overlay(alignment: .bottom) {
             if store.sequenceDone {
-                Button("من جديد") { withAnimation { store.reset() } }
+                Button(L("من جديد","Restart")) { withAnimation { store.reset() } }
                     .font(.app(13, .heavy))
                     .foregroundStyle(Palette.green2)
                     .padding(.horizontal, 16)

@@ -13,9 +13,10 @@ struct SalatiApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(model)
-                .environment(\.layoutDirection, .rightToLeft)
-                .environment(\.locale, Locale(identifier: "ar"))
+                .environment(\.layoutDirection, model.settings.english == true ? .leftToRight : .rightToLeft)
+                .environment(\.locale, Locale(identifier: model.settings.english == true ? "en" : "ar"))
                 .preferredColorScheme(model.colorScheme)
+                .id(model.settings.english == true ? "en" : "ar")
                 .onAppear { model.start() }
         }
         .onChange(of: phase) { p in
@@ -38,6 +39,7 @@ final class AppModel: ObservableObject {
     @Published var settings: PrayerSettings {
         didSet {
             SharedStore.settings = settings
+            AppLang.english = settings.english == true
             recompute()
         }
     }
@@ -53,7 +55,9 @@ final class AppModel: ObservableObject {
     init() {
         let p = SharedStore.place ?? .fallback
         place = p
-        settings = SharedStore.settings
+        let s = SharedStore.settings
+        settings = s
+        AppLang.english = s.english == true
         today = PrayerCalculator.times(for: Date(), at: p.coords)
     }
 
@@ -152,11 +156,11 @@ struct TabBar: View {
     }
 
     private let items: [Item] = [
-        Item(tab: .times, title: "المواقيت", icon: "building.columns.fill"),
-        Item(tab: .quran, title: "القرآن", icon: "book.closed.fill"),
-        Item(tab: .adhkar, title: "الأذكار", icon: "hands.sparkles.fill"),
-        Item(tab: .qibla, title: "القبلة", icon: "location.north.circle.fill"),
-        Item(tab: .settings, title: "الإعدادات", icon: "gearshape.fill"),
+        Item(tab: .times, title: L("المواقيت", "Times"), icon: "building.columns.fill"),
+        Item(tab: .quran, title: L("القرآن", "Quran"), icon: "book.closed.fill"),
+        Item(tab: .adhkar, title: L("الأذكار", "Adhkar"), icon: "hands.sparkles.fill"),
+        Item(tab: .qibla, title: L("القبلة", "Qibla"), icon: "location.north.circle.fill"),
+        Item(tab: .settings, title: L("الإعدادات", "Settings"), icon: "gearshape.fill"),
     ]
 
     var body: some View {

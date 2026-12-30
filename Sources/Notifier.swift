@@ -40,8 +40,8 @@ enum Notifier {
                         if pre > now, count < 62 {
                             count += 1
                             let c = UNMutableNotificationContent()
-                            c.title = "اقترب وقت صلاة \(p.name(on: at))"
-                            c.body = "باقي \(Fmt.number(mins)) دقائق على الأذان · \(place.name)"
+                            c.title = L("اقترب وقت صلاة ","Soon: ") + p.name(on: at)
+                            c.body = L("باقي ","") + Fmt.number(mins) + L(" دقائق على الأذان · "," min to adhan · ") + place.name
                             c.sound = UNNotificationSound(named: UNNotificationSoundName(bellName))
                             c.threadIdentifier = "adhan"
                             let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: pre)
@@ -56,9 +56,9 @@ enum Notifier {
                     count += 1
 
                     let content = UNMutableNotificationContent()
-                    content.title = "حان وقت صلاة \(p.name(on: at))"
+                    content.title = L("حان وقت صلاة ","Time for ") + p.name(on: at)
                     let iq = settings.iqama(for: p)
-                    content.body = "الله أكبر · \(place.name) · الإقامة بعد \(Fmt.number(iq)) دقيقة"
+                    content.body = L("الله أكبر · ","Allahu Akbar · ") + place.name + L(" · الإقامة بعد "," · Iqama in ") + Fmt.number(iq) + L(" دقيقة"," min")
                     content.sound = UNNotificationSound(named: UNNotificationSoundName(soundName))
                     content.threadIdentifier = "adhan"
 

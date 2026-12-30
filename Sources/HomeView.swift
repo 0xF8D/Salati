@@ -31,11 +31,11 @@ struct HomeView: View {
                         .padding(.horizontal, 16)
                         .padding(.top, 16)
                     HStack(spacing: 12) {
-                        Shortcut(icon: "hands.sparkles.fill", title: "الأذكار", sub: "الصباح والمساء وغيرها") {
+                        Shortcut(icon: "hands.sparkles.fill", title: L("الأذكار","Adhkar"), sub: L("الصباح والمساء وغيرها","Morning, evening & more")) {
                             model.adhkarSegment = 0
                             model.tab = .adhkar
                         }
-                        Shortcut(icon: "circle.dotted", title: "المسبحة", sub: "سبّح وعد") {
+                        Shortcut(icon: "circle.dotted", title: L("المسبحة","Tasbih"), sub: L("سبّح وعد","Count your dhikr")) {
                             model.adhkarSegment = 1
                             model.tab = .adhkar
                         }
@@ -56,7 +56,7 @@ struct HomeView: View {
 
     private func greeting(_ now: Date) -> String {
         let h = Calendar.current.component(.hour, from: now)
-        return (4..<12).contains(h) ? "صباح الخير" : "مساء الخير"
+        return (4..<12).contains(h) ? L("صباح الخير","Good morning") : L("مساء الخير","Good evening")
     }
 
     private func header(_ now: Date) -> some View {
@@ -66,7 +66,7 @@ struct HomeView: View {
                     Text(greeting(now))
                         .font(.app(13, .bold))
                         .foregroundStyle(Palette.sub)
-                    Text("ميقات")
+                    Text(L("ميقات","Miqat"))
                         .font(.amiri(36))
                         .foregroundStyle(Palette.green)
                 }
@@ -79,7 +79,7 @@ struct HomeView: View {
                 .buttonStyle(.plain)
             }
             HStack(spacing: 4) {
-                Text(Fmt.hijri(now) + " هـ")
+                Text(Fmt.hijri(now) + L(" هـ",""))
                     .foregroundStyle(Palette.gold)
                 Text("·")
                 Text(Fmt.gregorian(now))
@@ -102,7 +102,7 @@ struct HeroCard: View {
     var body: some View {
         GreenPanel {
             VStack(alignment: .leading, spacing: 0) {
-                Text(moment.phase == .iqama ? "باقي على إقامة" : "باقي على أذان")
+                Text(moment.phase == .iqama ? L("باقي على إقامة","Until Iqama") : L("باقي على أذان","Until Adhan"))
                     .font(.app(13, .bold))
                     .foregroundStyle(Palette.mint)
                 Text(moment.prayer.name(on: moment.adhan))
@@ -117,7 +117,7 @@ struct HeroCard: View {
                             .monospacedDigit()
                             .environment(\.layoutDirection, .leftToRight)
                     } else {
-                        Text("بعد " + Fmt.remaining(remaining))
+                        Text(L("بعد ","in ") + Fmt.remaining(remaining))
                             .font(.app(40, .heavy))
                     }
                 }
@@ -138,9 +138,9 @@ struct HeroCard: View {
                 .frame(height: 6)
 
                 HStack {
-                    Text("الأذان \(Fmt.time(moment.adhan))")
+                    Text("\(L("الأذان","Adhan")) \(Fmt.time(moment.adhan))")
                     Spacer()
-                    Text("الإقامة \(Fmt.time(moment.iqama))")
+                    Text("\(L("الإقامة","Iqama")) \(Fmt.time(moment.iqama))")
                 }
                 .font(.app(12, .bold))
                 .foregroundStyle(Palette.mint)
@@ -164,9 +164,9 @@ struct AdhanBanner: View {
             Image(systemName: "speaker.wave.2.fill")
                 .font(.system(size: 16, weight: .bold))
             VStack(alignment: .leading, spacing: 1) {
-                Text("حان وقت صلاة \(prayer.name(on: date))")
+                Text(L("حان وقت صلاة ","Time for ") + prayer.name(on: date) + L("","") )
                     .font(.app(15, .heavy))
-                Text("الله أكبر")
+                Text(L("الله أكبر","Allahu Akbar"))
                     .font(.amiri(15))
                     .opacity(0.85)
             }
@@ -222,7 +222,7 @@ struct PrayerList: View {
             Text(p.name(on: t))
                 .font(.app(p.isPrayer ? 16 : 14, .heavy))
             if next {
-                Text(moment.phase == .iqama ? "الحين" : "الجاية")
+                Text(moment.phase == .iqama ? L("الحين","Now") : L("الجاية","Next"))
                     .font(.app(10, .heavy))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 8)
@@ -272,16 +272,16 @@ struct LocationHint: View {
             Image(systemName: "location.fill")
                 .foregroundStyle(Palette.gold)
             VStack(alignment: .leading, spacing: 2) {
-                Text("المواقيت حالياً على الرياض")
+                Text(L("المواقيت حالياً على الرياض","Times are set to Riyadh"))
                     .font(.app(14, .heavy))
                     .foregroundStyle(Palette.ink)
-                Text("اسمح بالموقع عشان تطلع على مدينتك بالضبط، أو اختر مدينتك من الإعدادات.")
+                Text(L("اسمح بالموقع عشان تطلع على مدينتك بالضبط، أو اختر مدينتك من الإعدادات.","Allow location for your exact city, or pick it in Settings."))
                     .font(.app(12, .medium))
                     .foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            Button("فعّل") { model.useAutomaticLocation() }
+            Button(L("فعّل","Enable")) { model.useAutomaticLocation() }
                 .font(.app(13, .heavy))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 14)

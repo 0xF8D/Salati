@@ -144,18 +144,18 @@ enum AdhkarData {
     ]
 
     static let categories: [DhikrCategory] = [
-        DhikrCategory(id: "morning",   title: "أذكار الصباح",  subtitle: "تُقال بعد الفجر",        icon: "sunrise.fill",            items: morning),
-        DhikrCategory(id: "evening",   title: "أذكار المساء",  subtitle: "تُقال بعد العصر",        icon: "sunset.fill",             items: evening),
-        DhikrCategory(id: "afterpray", title: "أذكار بعد الصلاة", subtitle: "بعد السلام من الفرض", icon: "hands.sparkles.fill",     items: Dhikr.afterPrayer),
-        DhikrCategory(id: "sleep",     title: "أذكار النوم",   subtitle: "قبل النوم",             icon: "moon.stars.fill",         items: sleep),
-        DhikrCategory(id: "waking",    title: "أذكار الاستيقاظ", subtitle: "عند الاستيقاظ",       icon: "bed.double.fill",         items: waking),
-        DhikrCategory(id: "travel",    title: "أذكار السفر",   subtitle: "دعاء السفر والركوب",    icon: "airplane",                items: travel),
-        DhikrCategory(id: "ruqyah",    title: "الرقية الشرعية", subtitle: "للشفاء والحفظ",         icon: "heart.text.square.fill",  items: ruqyah),
-        DhikrCategory(id: "food",      title: "أذكار الطعام",  subtitle: "قبل وبعد الأكل",        icon: "fork.knife",              items: food),
-        DhikrCategory(id: "home",      title: "أذكار المنزل",  subtitle: "دخول وخروج",            icon: "house.fill",              items: home),
-        DhikrCategory(id: "mosque",    title: "أذكار المسجد",  subtitle: "دخول وخروج",            icon: "building.columns.fill",   items: mosque),
-        DhikrCategory(id: "wudu",      title: "أذكار الوضوء",  subtitle: "قبل وبعد الوضوء",       icon: "drop.fill",               items: wudu),
-        DhikrCategory(id: "toilet",    title: "أذكار الخلاء",  subtitle: "دخول وخروج",            icon: "toilet.fill",             items: toilet),
-        DhikrCategory(id: "misc",      title: "أدعية متنوعة",  subtitle: "الهمّ، الدَّين، الاستخارة", icon: "sparkles",             items: misc),
+        DhikrCategory(id: "morning",   title: L("أذكار الصباح","Morning Adhkar"),  subtitle: L("تُقال بعد الفجر","After Fajr"),        icon: "sunrise.fill",            items: morning),
+        DhikrCategory(id: "evening",   title: L("أذكار المساء","Evening Adhkar"),  subtitle: L("تُقال بعد العصر","After Asr"),        icon: "sunset.fill",             items: evening),
+        DhikrCategory(id: "afterpray", title: L("أذكار بعد الصلاة","After Prayer"), subtitle: L("بعد السلام من الفرض","After each obligatory prayer"), icon: "hands.sparkles.fill",     items: Dhikr.afterPrayer),
+        DhikrCategory(id: "sleep",     title: L("أذكار النوم","Before Sleep"),   subtitle: L("قبل النوم","Before sleeping"),             icon: "moon.stars.fill",         items: sleep),
+        DhikrCategory(id: "waking",    title: L("أذكار الاستيقاظ","On Waking"), subtitle: L("عند الاستيقاظ","When you wake up"),       icon: "bed.double.fill",         items: waking),
+        DhikrCategory(id: "travel",    title: L("أذكار السفر","Travel"),   subtitle: L("دعاء السفر والركوب","Travel & riding du'a"),    icon: "airplane",                items: travel),
+        DhikrCategory(id: "ruqyah",    title: L("الرقية الشرعية","Ruqyah"), subtitle: L("للشفاء والحفظ","Healing & protection"),         icon: "heart.text.square.fill",  items: ruqyah),
+        DhikrCategory(id: "food",      title: L("أذكار الطعام","Food"),  subtitle: L("قبل وبعد الأكل","Before & after eating"),        icon: "fork.knife",              items: food),
+        DhikrCategory(id: "home",      title: L("أذكار المنزل","Home"),  subtitle: L("دخول وخروج","Entering & leaving"),            icon: "house.fill",              items: home),
+        DhikrCategory(id: "mosque",    title: L("أذكار المسجد","Mosque"),  subtitle: L("دخول وخروج","Entering & leaving"),            icon: "building.columns.fill",   items: mosque),
+        DhikrCategory(id: "wudu",      title: L("أذكار الوضوء","Wudu"),  subtitle: L("قبل وبعد الوضوء","Before & after wudu"),       icon: "drop.fill",               items: wudu),
+        DhikrCategory(id: "toilet",    title: L("أذكار الخلاء","Restroom"),  subtitle: L("دخول وخروج","Entering & leaving"),            icon: "toilet.fill",             items: toilet),
+        DhikrCategory(id: "misc",      title: L("أدعية متنوعة","Various Du'as"),  subtitle: L("الهمّ، الدَّين، الاستخارة","Distress, debt, istikhara"), icon: "sparkles",             items: misc),
     ]
 }

@@ -13,7 +13,7 @@ struct Surah: Identifiable, Hashable {
     let meccan: Bool
 
     var id: Int { number }
-    var kind: String { meccan ? "مكية" : "مدنية" }
+    var kind: String { meccan ? L("مكية", "Meccan") : L("مدنية", "Medinan") }
 }
 
 struct AyahRef: Codable, Hashable, Comparable, Identifiable {

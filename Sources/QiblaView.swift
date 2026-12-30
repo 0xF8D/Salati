@@ -24,7 +24,7 @@ struct QiblaView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 0) {
-                PageHeader(small: "اتجاه الكعبة المشرفة", title: "القبلة",
+                PageHeader(small: L("اتجاه الكعبة المشرفة","Direction of the Kaaba"), title: L("القبلة","Qibla"),
                            trailing: AnyView(Pill(icon: "mappin.circle.fill", text: model.place.name)))
 
                 compass
@@ -34,13 +34,13 @@ struct QiblaView: View {
                     .padding(.top, 22)
 
                 HStack(spacing: 12) {
-                    info("الاتجاه", "\(Fmt.number(Int(qibla.rounded())))°")
-                    info("المسافة لمكة", "\(Fmt.number(Int(PrayerCalculator.distanceToMecca(from: model.place.coords).rounded()))) كم")
+                    info(L("الاتجاه","Direction"), "\(Fmt.number(Int(qibla.rounded())))°")
+                    info(L("المسافة لمكة","Distance to Mecca"), "\(Fmt.number(Int(PrayerCalculator.distanceToMecca(from: model.place.coords).rounded()))) \(L("كم","km"))")
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 18)
 
-                Text("حط الجوال على سطح مستوي وبعيد عن المغناطيس والحديد. لو البوصلة مو دقيقة، حرك الجوال على شكل ٨.")
+                Text(L("حط الجوال على سطح مستوي وبعيد عن المغناطيس والحديد. لو البوصلة مو دقيقة، حرك الجوال على شكل ٨.","Place the phone on a flat surface away from magnets and metal. If the compass is off, move the phone in a figure-8."))
                     .font(.app(12, .medium))
                     .foregroundStyle(Palette.sub)
                     .multilineTextAlignment(.center)
@@ -83,7 +83,7 @@ struct QiblaView: View {
                         .rotationEffect(.degrees(Double(i) * 5))
                 }
                 ForEach(0..<4) { i in
-                    Text(["ش", "ق", "ج", "غ"][i])
+                    Text(AppLang.english ? ["N","E","S","W"][i] : ["ش","ق","ج","غ"][i])
                         .font(.app(15, .heavy))
                         .foregroundStyle(i == 0 ? Palette.danger : Palette.sub)
                         .rotationEffect(.degrees(-Double(i) * 90 - dialRotation))
@@ -127,13 +127,13 @@ struct QiblaView: View {
     private var status: some View {
         Group {
             if loc.heading == nil {
-                Label("البوصلة مو متوفرة. وجه الجوال على \(Fmt.number(Int(qibla.rounded())))° من الشمال", systemImage: "location.north")
+                Label(L("البوصلة مو متوفرة. وجه الجوال على ","Compass unavailable. Face ") + "\(Fmt.number(Int(qibla.rounded())))°" + L(" من الشمال"," from North"), systemImage: "location.north")
                     .foregroundStyle(Palette.sub)
             } else if let d = delta, abs(d) < 5 {
-                Label("أنت باتجاه القبلة", systemImage: "checkmark.circle.fill")
+                Label(L("أنت باتجاه القبلة","You're facing the Qibla"), systemImage: "checkmark.circle.fill")
                     .foregroundStyle(Palette.green)
             } else if let d = delta {
-                Label(d > 0 ? "لف يمين شوي" : "لف يسار شوي",
+                Label(d > 0 ? L("لف يمين شوي","Turn slightly right") : L("لف يسار شوي","Turn slightly left"),
                       systemImage: d > 0 ? "arrow.turn.up.right" : "arrow.turn.up.left")
                     .foregroundStyle(Palette.gold)
             }
