@@ -27,6 +27,7 @@ struct PrayerEntry: TimelineEntry {
         let place = SharedStore.place ?? .fallback
         let settings = SharedStore.settings
         AppLang.english = settings.english == true
+        CalcConfig.method = CalcMethod.by(settings.method ?? 0)
         let t = PrayerCalculator.times(for: now, at: place.coords)
         let day = Prayer.allCases.map { ($0, settings.adjusted(t.time($0), for: $0)) }
         let m = PrayerSchedule.moment(at: now, coords: place.coords, settings: settings)

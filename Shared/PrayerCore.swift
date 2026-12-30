@@ -14,6 +14,29 @@ enum AppLang {
 /// يختار النص حسب لغة الواجهة.
 func L(_ ar: String, _ en: String) -> String { AppLang.english ? en : ar }
 
+/// طريقة حساب المواقيت (زوايا الفجر والعشاء).
+struct CalcMethod: Identifiable, Equatable {
+    let id: Int
+    let arName: String
+    let enName: String
+    let fajrAngle: Double
+    let ishaAngle: Double?     // nil = العشاء بعد المغرب بدقائق ثابتة (أم القرى)
+    var name: String { L(arName, enName) }
+
+    static let all: [CalcMethod] = [
+        CalcMethod(id: 0, arName: "أم القرى", enName: "Umm al-Qura", fajrAngle: 18.5, ishaAngle: nil),
+        CalcMethod(id: 1, arName: "رابطة العالم الإسلامي", enName: "Muslim World League", fajrAngle: 18, ishaAngle: 17),
+        CalcMethod(id: 2, arName: "الهيئة المصرية", enName: "Egyptian Authority", fajrAngle: 19.5, ishaAngle: 17.5),
+        CalcMethod(id: 3, arName: "أمريكا الشمالية (ISNA)", enName: "North America (ISNA)", fajrAngle: 15, ishaAngle: 15),
+    ]
+    static func by(_ id: Int) -> CalcMethod { all.first { $0.id == id } ?? all[0] }
+}
+
+/// الطريقة الحالية (تُحدَّث من الإعدادات). أم القرى افتراضياً.
+enum CalcConfig {
+    static var method = CalcMethod.all[0]
+}
+
 enum Prayer: Int, CaseIterable, Codable, Identifiable {
     case fajr, sunrise, dhuhr, asr, maghrib, isha
 
@@ -134,13 +157,15 @@ enum PrayerCalculator {
             return angleTime(a, t, before: false)
         }
 
-        var fajr = 5.0, rise = 6.0, dhuhr = 12.0, asr = 13.0, maghrib = 18.0
+        let method = CalcConfig.method
+        var fajr = 5.0, rise = 6.0, dhuhr = 12.0, asr = 13.0, maghrib = 18.0, ishaH = 19.0
         for _ in 0..<2 {
-            fajr = angleTime(18.5, fajr, before: true)
+            fajr = angleTime(method.fajrAngle, fajr, before: true)
             rise = angleTime(0.833, rise, before: true)
             dhuhr = noon(dhuhr)
             asr = asrTime(asr)
             maghrib = angleTime(0.833, maghrib, before: false)
+            if let ia = method.ishaAngle { ishaH = angleTime(ia, ishaH, before: false) }
         }
 
         // من توقيت الطول المحلي إلى UTC (ساعات من منتصف ليل UTC لنفس التاريخ)
@@ -158,7 +183,9 @@ enum PrayerCalculator {
         }
 
         let mag = at(maghrib)
-        let isha = mag.addingTimeInterval((isRamadan(start) ? 120 : 90) * 60)
+        let isha = method.ishaAngle == nil
+            ? mag.addingTimeInterval((isRamadan(start) ? 120 : 90) * 60)
+            : at(ishaH)
         return DayTimes(day: start, times: [at(fajr), at(rise), at(dhuhr), at(asr), mag, isha])
     }
 
@@ -261,6 +288,7 @@ struct PrayerSettings: Codable, Equatable {
     var preReminderMinutes: Int? = nil    // كم دقيقة قبل الأذان (افتراضي: ٥)
     var appearance: Int? = nil            // المظهر: 0 نظام، 1 فاتح، 2 داكن
     var english: Bool? = nil              // لغة الواجهة إنقليزي
+    var method: Int? = nil                // طريقة الحساب (CalcMethod.id)، افتراضي أم القرى
 
     func iqama(for p: Prayer) -> Int { iqamaMinutes[p.rawValue] ?? p.defaultIqama }
     func adjust(for p: Prayer) -> Int { adjustMinutes[p.rawValue] ?? 0 }

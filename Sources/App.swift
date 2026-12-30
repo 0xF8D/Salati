@@ -40,6 +40,7 @@ final class AppModel: ObservableObject {
         didSet {
             SharedStore.settings = settings
             AppLang.english = settings.english == true
+            CalcConfig.method = CalcMethod.by(settings.method ?? 0)
             recompute()
         }
     }
@@ -58,6 +59,7 @@ final class AppModel: ObservableObject {
         let s = SharedStore.settings
         settings = s
         AppLang.english = s.english == true
+        CalcConfig.method = CalcMethod.by(s.method ?? 0)
         today = PrayerCalculator.times(for: Date(), at: p.coords)
     }
 

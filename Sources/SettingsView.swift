@@ -70,7 +70,23 @@ struct SettingsView: View {
             }
             .buttonStyle(.plain)
             divider
-            row(icon: "function", title: L("طريقة الحساب","Method"), value: L("أم القرى","Umm al-Qura"))
+            Menu {
+                ForEach(CalcMethod.all) { mth in
+                    Button {
+                        model.settings.method = mth.id
+                    } label: {
+                        if (model.settings.method ?? 0) == mth.id {
+                            Label(mth.name, systemImage: "checkmark")
+                        } else {
+                            Text(mth.name)
+                        }
+                    }
+                }
+            } label: {
+                row(icon: "function", title: L("طريقة الحساب","Method"),
+                    value: CalcMethod.by(model.settings.method ?? 0).name)
+            }
+            .buttonStyle(.plain)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
