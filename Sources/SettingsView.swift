@@ -94,19 +94,10 @@ struct SettingsView: View {
                 set: { model.settings.appearance = $0 }
             ), items: [L("حسب النظام","System"), L("فاتح","Light"), L("داكن","Dark")])
 
-            Rectangle().fill(Palette.line).frame(height: 1).padding(.vertical, 2)
-            Toggle(isOn: Binding(
-                get: { model.settings.english == true },
-                set: { model.settings.english = $0 }
-            )) {
-                HStack(spacing: 10) {
-                    icon("character.bubble")
-                    Text(L("اللغة الإنقليزية", "English"))
-                        .font(.app(15, .heavy))
-                        .foregroundStyle(Palette.ink)
-                }
-            }
-            .tint(Palette.green)
+            Segments(selection: Binding(
+                get: { model.settings.english == true ? 1 : 0 },
+                set: { model.settings.english = ($0 == 1) }
+            ), items: ["عربي", "EN"])
         }
         .padding(16)
         .card(radius: 20)
@@ -172,11 +163,6 @@ struct SettingsView: View {
             }
             .tint(Palette.green)
             .padding(.vertical, 8)
-
-            Text(L("التنبيه يشغل بداية الأذان (٣٠ ثانية، أقصى مدة يسمح فيها الآيفون). تأكد إن الجوال مو صامت.","The alert plays the start of the adhan (30s, the iOS max). Make sure your phone isn't silent."))
-                .font(.app(12, .medium))
-                .foregroundStyle(Palette.sub)
-                .padding(.vertical, 10)
         }
         .padding(.horizontal, 16)
         .card(radius: 20)

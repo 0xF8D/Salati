@@ -23,16 +23,16 @@ enum Palette {
     static let bg = dynColor(0xF7F4EC, 0x0C1511)
     static let card = dynColor(0xFFFDF8, 0x16211B)
     static let paper = dynColor(0xFFFDF6, 0x1B271F)
-    static let green = dynColor(0x0E4A3A, 0x37C194)
-    static let green2 = dynColor(0x082C22, 0x06281E)
+    static let green = dynColor(0x0E4A3A, 0x1FA373)
+    static let green2 = Color(hex: 0x082C22)            // نص على خلفية ذهبية — غامق دائماً
     static let greenLight = dynColor(0x0F5240, 0x2EA67C)
     static let gold = dynColor(0xC9A24F, 0xDDB867)
-    static let goldLight = dynColor(0xE8C878, 0xF0D48C)
+    static let goldLight = Color(hex: 0xE8C878)          // على خلفية خضراء — فاتح دائماً
     static let ink = dynColor(0x16302A, 0xEAF3EC)
     static let sub = dynColor(0x6F7F76, 0x9CB2A4)
     static let line = dynColor(0xE7E1D2, 0x273228)
-    static let mint = dynColor(0xB9D6C7, 0x1F3D30)
-    static let cream = dynColor(0xF6ECD2, 0x241F15)
+    static let mint = Color(hex: 0xB9D6C7)               // على خلفية خضراء — فاتح دائماً
+    static let cream = Color(hex: 0xF6ECD2)              // على خلفية خضراء — فاتح دائماً
     static let danger = dynColor(0xB4533C, 0xE0795E)
 
     static var heroGradient: LinearGradient {

@@ -540,7 +540,6 @@ final class TasbihStore: ObservableObject {
 
 struct TasbihView: View {
     @ObservedObject private var store = TasbihStore.shared
-    @State private var haptics = Haptics.enabled
     @State private var confirmReset = false
     @State private var pulse = false
 
@@ -566,19 +565,10 @@ struct TasbihView: View {
                 }
                 .padding(.horizontal, 16)
 
-                HStack(spacing: 12) {
-                    Button {
-                        confirmReset = true
-                    } label: {
-                        Label(L("صفّر","Reset"), systemImage: "arrow.counterclockwise")
-                    }
-                    Button {
-                        haptics.toggle()
-                        Haptics.enabled = haptics
-                    } label: {
-                        Label(haptics ? L("الاهتزاز شغال","Haptics on") : L("الاهتزاز مقفل","Haptics off"),
-                              systemImage: haptics ? "iphone.radiowaves.left.and.right" : "iphone.slash")
-                    }
+                Button {
+                    confirmReset = true
+                } label: {
+                    Label(L("صفّر","Reset"), systemImage: "arrow.counterclockwise")
                 }
                 .font(.app(13, .heavy))
                 .foregroundStyle(Palette.green)

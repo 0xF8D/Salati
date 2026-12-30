@@ -14,6 +14,28 @@ struct Surah: Identifiable, Hashable {
 
     var id: Int { number }
     var kind: String { meccan ? L("مكية", "Meccan") : L("مدنية", "Medinan") }
+
+    /// الاسم المعروض حسب اللغة (إنقليزي = تحويل صوتي).
+    var displayName: String {
+        guard AppLang.english, number >= 1, number <= Surah.englishNames.count else { return name }
+        return Surah.englishNames[number - 1]
+    }
+
+    static let englishNames: [String] = [
+        "Al-Fatihah","Al-Baqarah","Aal-E-Imran","An-Nisa","Al-Ma'idah","Al-An'am","Al-A'raf","Al-Anfal",
+        "At-Tawbah","Yunus","Hud","Yusuf","Ar-Ra'd","Ibrahim","Al-Hijr","An-Nahl","Al-Isra","Al-Kahf",
+        "Maryam","Ta-Ha","Al-Anbiya","Al-Hajj","Al-Mu'minun","An-Nur","Al-Furqan","Ash-Shu'ara","An-Naml",
+        "Al-Qasas","Al-Ankabut","Ar-Rum","Luqman","As-Sajdah","Al-Ahzab","Saba","Fatir","Ya-Sin","As-Saffat",
+        "Sad","Az-Zumar","Ghafir","Fussilat","Ash-Shura","Az-Zukhruf","Ad-Dukhan","Al-Jathiyah","Al-Ahqaf",
+        "Muhammad","Al-Fath","Al-Hujurat","Qaf","Adh-Dhariyat","At-Tur","An-Najm","Al-Qamar","Ar-Rahman",
+        "Al-Waqi'ah","Al-Hadid","Al-Mujadila","Al-Hashr","Al-Mumtahanah","As-Saff","Al-Jumu'ah","Al-Munafiqun",
+        "At-Taghabun","At-Talaq","At-Tahrim","Al-Mulk","Al-Qalam","Al-Haqqah","Al-Ma'arij","Nuh","Al-Jinn",
+        "Al-Muzzammil","Al-Muddaththir","Al-Qiyamah","Al-Insan","Al-Mursalat","An-Naba","An-Nazi'at","Abasa",
+        "At-Takwir","Al-Infitar","Al-Mutaffifin","Al-Inshiqaq","Al-Buruj","At-Tariq","Al-A'la","Al-Ghashiyah",
+        "Al-Fajr","Al-Balad","Ash-Shams","Al-Layl","Ad-Duha","Ash-Sharh","At-Tin","Al-Alaq","Al-Qadr",
+        "Al-Bayyinah","Az-Zalzalah","Al-Adiyat","Al-Qari'ah","At-Takathur","Al-Asr","Al-Humazah","Al-Fil",
+        "Quraysh","Al-Ma'un","Al-Kawthar","Al-Kafirun","An-Nasr","Al-Masad","Al-Ikhlas","Al-Falaq","An-Nas",
+    ]
 }
 
 struct AyahRef: Codable, Hashable, Comparable, Identifiable {
@@ -152,11 +174,20 @@ final class Quran {
     }
 
     /// بحث بسيط في السور (بالاسم أو الرقم)
-    func searchSurahs(_ q: String) -> [Surah] {
-        let q = Self.normalize(q.trimmingCharacters(in: .whitespaces))
+    func searchSurahs(_ q0: String) -> [Surah] {
+        let trimmed = q0.trimmingCharacters(in: .whitespaces)
+        let raw = trimmed.lowercased().replacingOccurrences(of: "-", with: "")
+        let q = Self.normalize(trimmed)
         guard !q.isEmpty else { return surahs }
         if let n = Int(q) { return surahs.filter { $0.number == n } }
-        return surahs.filter { Self.normalize($0.name).contains(q) }
+        return surahs.filter { s in
+            if Self.normalize(s.name).contains(q) { return true }
+            if s.number >= 1, s.number <= Surah.englishNames.count,
+               Surah.englishNames[s.number - 1].lowercased().replacingOccurrences(of: "-", with: "").contains(raw) {
+                return true
+            }
+            return false
+        }
     }
 
     /// بحث في نص الآيات (بدون تشكيل)

@@ -143,7 +143,7 @@ struct QuranHomeView: View {
                     Text(page == nil ? L("ابدأ القراءة","Start reading") : L("كمّل من حيث وقفت","Continue where you left off"))
                         .font(.app(12, .bold))
                         .foregroundStyle(Palette.mint)
-                    Text("\(L("سورة","Surah")) \(surah?.name ?? "الفاتحة")")
+                    Text("\(L("سورة","Surah")) \(surah?.displayName ?? "Al-Fatihah")")
                         .font(.amiri(26))
                         .foregroundStyle(Palette.goldLight)
                     Text(page.map { p in
@@ -180,7 +180,7 @@ struct QuranHomeView: View {
                 HStack(spacing: 12) {
                     OctagonNumber(n: s.number)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(L("سورة","Surah")) \(s.name)")
+                        Text("\(L("سورة","Surah")) \(s.displayName)")
                             .font(.app(15, .heavy))
                             .foregroundStyle(Palette.ink)
                         Text("\(s.kind) · \(Fmt.number(s.ayahCount)) \(L("آية","ayahs")) · \(L("ص","p.")) \(Fmt.number(quran.page(of: AyahRef(surah: s.number, ayah: 1))))")
@@ -512,7 +512,7 @@ struct QuranPageView: View {
                 VStack(spacing: 14) {
                     ForEach(blocks) { b in
                         if b.startsSurah {
-                            SurahBanner(name: quran.surah(b.surah)?.name ?? "")
+                            SurahBanner(name: quran.surah(b.surah)?.displayName ?? "")
                             if b.surah != 1 && b.surah != 9 {
                                 Text(Quran.basmala)
                                     .font(.quran(fontSize))
@@ -657,7 +657,7 @@ struct TafsirSheet: View {
                 .padding(22)
             }
             .background(dynColor(0xFBF7EC, 0x0F1713).ignoresSafeArea())
-            .navigationTitle("\(L("تفسير","Tafsir")) · \(quran.surah(ref.surah)?.name ?? "")")
+            .navigationTitle("\(L("تفسير","Tafsir")) · \(quran.surah(ref.surah)?.displayName ?? "")")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
