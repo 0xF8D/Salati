@@ -93,7 +93,9 @@ enum Haptics {
 struct AdhkarView: View {
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
+            ZStack {
+                AppBackground().ignoresSafeArea()
+                VStack(spacing: 0) {
                 PageHeader(small: L("اذكر الله يذكرك","Remember Allah"), title: L("الأذكار","Adhkar"))
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 10) {
@@ -116,6 +118,8 @@ struct AdhkarView: View {
                     .padding(.horizontal, 16)
                     .padding(.top, 14)
                     .readableWidth()
+                }
+                .scrollContentBackground(.hidden)
                 }
             }
         }
@@ -162,7 +166,9 @@ struct DhikrListView: View {
     private var doneCount: Int { items.filter { left($0) == 0 }.count }
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
+        ZStack {
+            AppBackground().ignoresSafeArea()
+            ScrollView(showsIndicators: false) {
             VStack(spacing: 12) {
                 HStack {
                     Text("\(L("خلصت ",""))\(Fmt.number(doneCount))\(L(" من "," of "))\(Fmt.number(items.count))\(L(""," done"))")
@@ -198,6 +204,8 @@ struct DhikrListView: View {
             .padding(.horizontal, 16)
             .padding(.top, 14)
             .readableWidth()
+            }
+            .scrollContentBackground(.hidden)
         }
         .navigationTitle(category.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -285,7 +293,9 @@ struct AfterPrayerAdhkar: View {
     private var doneCount: Int { items.filter { left($0) == 0 }.count }
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
+        ZStack {
+            AppBackground().ignoresSafeArea()
+            ScrollView(showsIndicators: false) {
             VStack(spacing: 12) {
                 HStack(spacing: 8) {
                     chip(L("الفجر والمغرب","Fajr & Maghrib"), on: fajrMaghrib) { set(fajrMaghrib: true) }
@@ -335,6 +345,8 @@ struct AfterPrayerAdhkar: View {
             .padding(.horizontal, 16)
             .padding(.top, 14)
             .readableWidth()
+            }
+            .scrollContentBackground(.hidden)
         }
         .onAppear {
             guard !didInit else { return }
@@ -544,7 +556,9 @@ struct TasbihView: View {
     @State private var pulse = false
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
+        ZStack {
+            AppBackground().ignoresSafeArea()
+            ScrollView(showsIndicators: false) {
             VStack(spacing: 16) {
                 phrasePicker
                     .padding(.top, 14)
@@ -581,6 +595,8 @@ struct TasbihView: View {
                 Color.clear.frame(height: 90)
             }
             .readableWidth()
+            }
+            .scrollContentBackground(.hidden)
         }
         .confirmationDialog(L("تبي تصفر العداد؟","Reset the counter?"), isPresented: $confirmReset, titleVisibility: .visible) {
             Button(L("صفّر","Reset"), role: .destructive) { withAnimation { store.reset() } }

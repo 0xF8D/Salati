@@ -6,10 +6,15 @@ import Foundation
 
 struct DhikrCategory: Identifiable {
     let id: String
-    let title: String
-    let subtitle: String
+    let arTitle: String
+    let enTitle: String
+    let arSub: String
+    let enSub: String
     let icon: String        // SF Symbol
     let items: [Dhikr]
+
+    var title: String { L(arTitle, enTitle) }       // يُحسب لحظياً حسب اللغة
+    var subtitle: String { L(arSub, enSub) }
 }
 
 enum AdhkarData {
@@ -144,18 +149,18 @@ enum AdhkarData {
     ]
 
     static let categories: [DhikrCategory] = [
-        DhikrCategory(id: "morning",   title: L("أذكار الصباح","Morning Adhkar"),  subtitle: L("تُقال بعد الفجر","After Fajr"),        icon: "sunrise.fill",            items: morning),
-        DhikrCategory(id: "evening",   title: L("أذكار المساء","Evening Adhkar"),  subtitle: L("تُقال بعد العصر","After Asr"),        icon: "sunset.fill",             items: evening),
-        DhikrCategory(id: "afterpray", title: L("أذكار بعد الصلاة","After Prayer"), subtitle: L("بعد السلام من الفرض","After each obligatory prayer"), icon: "hands.sparkles.fill",     items: Dhikr.afterPrayer),
-        DhikrCategory(id: "sleep",     title: L("أذكار النوم","Before Sleep"),   subtitle: L("قبل النوم","Before sleeping"),             icon: "moon.stars.fill",         items: sleep),
-        DhikrCategory(id: "waking",    title: L("أذكار الاستيقاظ","On Waking"), subtitle: L("عند الاستيقاظ","When you wake up"),       icon: "bed.double.fill",         items: waking),
-        DhikrCategory(id: "travel",    title: L("أذكار السفر","Travel"),   subtitle: L("دعاء السفر والركوب","Travel & riding du'a"),    icon: "airplane",                items: travel),
-        DhikrCategory(id: "ruqyah",    title: L("الرقية الشرعية","Ruqyah"), subtitle: L("للشفاء والحفظ","Healing & protection"),         icon: "heart.text.square.fill",  items: ruqyah),
-        DhikrCategory(id: "food",      title: L("أذكار الطعام","Food"),  subtitle: L("قبل وبعد الأكل","Before & after eating"),        icon: "fork.knife",              items: food),
-        DhikrCategory(id: "home",      title: L("أذكار المنزل","Home"),  subtitle: L("دخول وخروج","Entering & leaving"),            icon: "house.fill",              items: home),
-        DhikrCategory(id: "mosque",    title: L("أذكار المسجد","Mosque"),  subtitle: L("دخول وخروج","Entering & leaving"),            icon: "building.columns.fill",   items: mosque),
-        DhikrCategory(id: "wudu",      title: L("أذكار الوضوء","Wudu"),  subtitle: L("قبل وبعد الوضوء","Before & after wudu"),       icon: "drop.fill",               items: wudu),
-        DhikrCategory(id: "toilet",    title: L("أذكار الخلاء","Restroom"),  subtitle: L("دخول وخروج","Entering & leaving"),            icon: "toilet.fill",             items: toilet),
-        DhikrCategory(id: "misc",      title: L("أدعية متنوعة","Various Du'as"),  subtitle: L("الهمّ، الدَّين، الاستخارة","Distress, debt, istikhara"), icon: "sparkles",             items: misc),
+        DhikrCategory(id: "morning",   arTitle: "أذكار الصباح", enTitle: "Morning Adhkar", arSub: "تُقال بعد الفجر", enSub: "After Fajr",        icon: "sunrise.fill",            items: morning),
+        DhikrCategory(id: "evening",   arTitle: "أذكار المساء", enTitle: "Evening Adhkar", arSub: "تُقال بعد العصر", enSub: "After Asr",        icon: "sunset.fill",             items: evening),
+        DhikrCategory(id: "afterpray", arTitle: "أذكار بعد الصلاة", enTitle: "After Prayer", arSub: "بعد السلام من الفرض", enSub: "After each obligatory prayer", icon: "hands.sparkles.fill",     items: Dhikr.afterPrayer),
+        DhikrCategory(id: "sleep",     arTitle: "أذكار النوم", enTitle: "Before Sleep", arSub: "قبل النوم", enSub: "Before sleeping",             icon: "moon.stars.fill",         items: sleep),
+        DhikrCategory(id: "waking",    arTitle: "أذكار الاستيقاظ", enTitle: "On Waking", arSub: "عند الاستيقاظ", enSub: "When you wake up",       icon: "bed.double.fill",         items: waking),
+        DhikrCategory(id: "travel",    arTitle: "أذكار السفر", enTitle: "Travel", arSub: "دعاء السفر والركوب", enSub: "Travel & riding du'a",    icon: "airplane",                items: travel),
+        DhikrCategory(id: "ruqyah",    arTitle: "الرقية الشرعية", enTitle: "Ruqyah", arSub: "للشفاء والحفظ", enSub: "Healing & protection",         icon: "heart.text.square.fill",  items: ruqyah),
+        DhikrCategory(id: "food",      arTitle: "أذكار الطعام", enTitle: "Food", arSub: "قبل وبعد الأكل", enSub: "Before & after eating",        icon: "fork.knife",              items: food),
+        DhikrCategory(id: "home",      arTitle: "أذكار المنزل", enTitle: "Home", arSub: "دخول وخروج", enSub: "Entering & leaving",            icon: "house.fill",              items: home),
+        DhikrCategory(id: "mosque",    arTitle: "أذكار المسجد", enTitle: "Mosque", arSub: "دخول وخروج", enSub: "Entering & leaving",            icon: "building.columns.fill",   items: mosque),
+        DhikrCategory(id: "wudu",      arTitle: "أذكار الوضوء", enTitle: "Wudu", arSub: "قبل وبعد الوضوء", enSub: "Before & after wudu",       icon: "drop.fill",               items: wudu),
+        DhikrCategory(id: "toilet",    arTitle: "أذكار الخلاء", enTitle: "Restroom", arSub: "دخول وخروج", enSub: "Entering & leaving",            icon: "toilet.fill",             items: toilet),
+        DhikrCategory(id: "misc",      arTitle: "أدعية متنوعة", enTitle: "Various Du'as", arSub: "الهمّ، الدَّين، الاستخارة", enSub: "Distress, debt, istikhara", icon: "sparkles",             items: misc),
     ]
 }
