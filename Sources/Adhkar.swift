@@ -24,6 +24,8 @@ struct Dhikr: Identifiable {
     /// يقال بعد الفجر بس
     var fajrOnly = false
     var note: String? = nil
+    var en: String? = nil        // ترجمة المعنى بالإنقليزي
+    var enNote: String? = nil    // ترجمة الملاحظة
 
     func times(fajrMaghrib: Bool) -> Int {
         fajrMaghrib ? (fajrMaghribCount ?? count) : count
@@ -50,24 +52,24 @@ struct Dhikr: Identifiable {
     }
 
     static let afterPrayer: [Dhikr] = [
-        Dhikr(id: 1, source: .text("أستغفر الله"), count: 3),
-        Dhikr(id: 2, source: .text("اللهم أنت السلام، ومنك السلام، تباركت يا ذا الجلال والإكرام"), count: 1),
-        Dhikr(id: 3, source: .text("لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير، اللهم لا مانع لما أعطيت، ولا معطي لما منعت، ولا ينفع ذا الجد منك الجد"), count: 1),
-        Dhikr(id: 4, source: .text("لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير، لا حول ولا قوة إلا بالله، لا إله إلا الله، ولا نعبد إلا إياه، له النعمة وله الفضل وله الثناء الحسن، لا إله إلا الله مخلصين له الدين ولو كره الكافرون"), count: 1),
-        Dhikr(id: 5, source: .text("سبحان الله"), count: 33),
-        Dhikr(id: 6, source: .text("الحمد لله"), count: 33),
-        Dhikr(id: 7, source: .text("الله أكبر"), count: 33),
+        Dhikr(id: 1, source: .text("أستغفر الله"), count: 3, en: "I seek the forgiveness of Allah."),
+        Dhikr(id: 2, source: .text("اللهم أنت السلام، ومنك السلام، تباركت يا ذا الجلال والإكرام"), count: 1, en: "O Allah, You are Peace and from You comes peace. Blessed are You, O Possessor of majesty and honour."),
+        Dhikr(id: 3, source: .text("لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير، اللهم لا مانع لما أعطيت، ولا معطي لما منعت، ولا ينفع ذا الجد منك الجد"), count: 1, en: "None has the right to be worshipped but Allah alone, without partner. To Him belongs sovereignty and praise, and He is over all things omnipotent. O Allah, none can withhold what You grant, and none can grant what You withhold, and no might or wealth can benefit anyone against You."),
+        Dhikr(id: 4, source: .text("لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير، لا حول ولا قوة إلا بالله، لا إله إلا الله، ولا نعبد إلا إياه، له النعمة وله الفضل وله الثناء الحسن، لا إله إلا الله مخلصين له الدين ولو كره الكافرون"), count: 1, en: "None has the right to be worshipped but Allah alone, without partner. To Him belongs sovereignty and praise, and He is over all things omnipotent. There is no might or power except with Allah. None has the right to be worshipped but Allah, and we worship none but Him. To Him belongs all favour, grace, and glorious praise. None has the right to be worshipped but Allah, and we are sincere in faith and devotion to Him even though the disbelievers detest it."),
+        Dhikr(id: 5, source: .text("سبحان الله"), count: 33, en: "Glory is to Allah."),
+        Dhikr(id: 6, source: .text("الحمد لله"), count: 33, en: "Praise is to Allah."),
+        Dhikr(id: 7, source: .text("الله أكبر"), count: 33, en: "Allah is the Greatest."),
         Dhikr(id: 8, source: .text("لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير"), count: 1,
-              note: "تمام المئة"),
-        Dhikr(id: 9, source: .ayah(AyahRef(surah: 2, ayah: 255)), count: 1, note: "آية الكرسي"),
-        Dhikr(id: 10, source: .surah(112), count: 1, fajrMaghribCount: 3, note: "سورة الإخلاص"),
-        Dhikr(id: 11, source: .surah(113), count: 1, fajrMaghribCount: 3, note: "سورة الفلق"),
-        Dhikr(id: 12, source: .surah(114), count: 1, fajrMaghribCount: 3, note: "سورة الناس"),
+              note: "تمام المئة", en: "None has the right to be worshipped but Allah alone, without partner. To Him belongs sovereignty and praise, and He is over all things omnipotent.", enNote: "Completing one hundred"),
+        Dhikr(id: 9, source: .ayah(AyahRef(surah: 2, ayah: 255)), count: 1, note: "آية الكرسي", en: "Allah — there is no deity except Him, the Ever-Living, the Sustainer of existence. Neither drowsiness overtakes Him nor sleep... His Kursi extends over the heavens and the earth, and He is the Most High, the Most Great.", enNote: "Ayat al-Kursi"),
+        Dhikr(id: 10, source: .surah(112), count: 1, fajrMaghribCount: 3, note: "سورة الإخلاص", en: "Say, He is Allah, [who is] One, Allah, the Eternal Refuge. He neither begets nor is born, nor is there to Him any equivalent.", enNote: "Surah Al-Ikhlas"),
+        Dhikr(id: 11, source: .surah(113), count: 1, fajrMaghribCount: 3, note: "سورة الفلق", en: "Say, I seek refuge in the Lord of daybreak, from the evil of that which He created...", enNote: "Surah Al-Falaq"),
+        Dhikr(id: 12, source: .surah(114), count: 1, fajrMaghribCount: 3, note: "سورة الناس", en: "Say, I seek refuge in the Lord of mankind, the Sovereign of mankind, the God of mankind...", enNote: "Surah An-Nas"),
         Dhikr(id: 13, source: .text("لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، يحيي ويميت، وهو على كل شيء قدير"), count: 10,
-              fajrMaghribOnly: true, note: "بعد الفجر والمغرب"),
+              fajrMaghribOnly: true, note: "بعد الفجر والمغرب", en: "None has the right to be worshipped but Allah alone, without partner. To Him belongs sovereignty and praise. He gives life and causes death, and He is over all things omnipotent.", enNote: "After Fajr and Maghrib"),
         Dhikr(id: 14, source: .text("اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً"), count: 1,
-              fajrOnly: true, note: "بعد الفجر"),
-        Dhikr(id: 15, source: .text("اللهم أعني على ذكرك وشكرك وحسن عبادتك"), count: 1),
+              fajrOnly: true, note: "بعد الفجر", en: "O Allah, I ask You for beneficial knowledge, good provision, and accepted deeds.", enNote: "After Fajr"),
+        Dhikr(id: 15, source: .text("اللهم أعني على ذكرك وشكرك وحسن عبادتك"), count: 1, en: "O Allah, help me to remember You, to thank You, and to worship You well."),
     ]
 }
 
@@ -222,7 +224,7 @@ struct DhikrListView: View {
         } label: {
             VStack(alignment: .leading, spacing: 12) {
                 if let note = d.note {
-                    Text(note)
+                    Text(AppLang.english ? (d.enNote ?? note) : note)
                         .font(.app(11, .heavy))
                         .foregroundStyle(Palette.gold)
                 }
@@ -233,6 +235,14 @@ struct DhikrListView: View {
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
+                if AppLang.english, let en = d.en {
+                    Text(en)
+                        .font(.app(14))
+                        .foregroundStyle(Palette.sub)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 HStack {
                     if total > 1 {
                         GeometryReader { g in
@@ -390,7 +400,7 @@ struct AfterPrayerAdhkar: View {
         } label: {
             VStack(alignment: .leading, spacing: 12) {
                 if let note = d.note {
-                    Text(note)
+                    Text(AppLang.english ? (d.enNote ?? note) : note)
                         .font(.app(11, .heavy))
                         .foregroundStyle(Palette.gold)
                 }
@@ -401,6 +411,14 @@ struct AfterPrayerAdhkar: View {
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
+                if AppLang.english, let en = d.en {
+                    Text(en)
+                        .font(.app(14))
+                        .foregroundStyle(Palette.sub)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 HStack {
                     if total > 1 {
                         GeometryReader { g in
